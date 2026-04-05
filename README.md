@@ -233,6 +233,14 @@ The model is evaluated on the held-out 15% test set using:
 
 Results are printed in the Colab notebook as a comparison table between **CNN-LSTM** and **Linear Regression** baseline.
 
+### Training History
+
+The plot below shows training vs validation loss curves across epochs, generated automatically at the end of the Colab training run and saved as `training_history.png`.
+
+![Training History](training_history.png)
+
+> **Note:** `training_history.png` is produced by `colab_training.ipynb` (final cell). Run the notebook to generate it, then place it in the project root to render this chart.
+
 ---
 
 ## Dependencies
