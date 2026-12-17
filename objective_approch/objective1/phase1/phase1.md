@@ -25,11 +25,11 @@
 |---|---|
 | Greeks function | `src/utils.py::black_scholes_greeks`; notebook cell 10 (`bs_greeks`) |
 | Feature list + scalers | `model/feature_columns.pkl`, `model/scalers.pkl` |
-| Greeks validation | `test_greeks.py` (see [phase6](../phase6/phase6.md)) |
+| Greeks validation | [`../tests/test_greeks.py`](../tests/test_greeks.py) (see [phase6](../phase6/phase6.md)) |
 | Real data fetcher | `data/fetch_market_data.py` |
 | Live NSE snapshot | `data/nse_option_chain_snapshot.csv` |
 
 ## Verification
 
-`test_colab_option_training.py` confirms the notebook runs end-to-end and emits
-`feature_columns.pkl` with the 4 Greeks as features #1–4.
+[`../tests/test_colab_option_training.py`](../tests/test_colab_option_training.py) confirms
+the notebook runs end-to-end and emits `feature_columns.pkl` with the 4 Greeks as features #1–4.

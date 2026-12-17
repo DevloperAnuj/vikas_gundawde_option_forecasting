@@ -94,7 +94,7 @@ primary series; the per-strike model is reported alongside as the strike-level r
 | **D4** | **Baseline:** GARCH(1,1) via the `arch` package (new dependency). |
 | **D5** | **Model:** `LSTM(64) → LSTM(32) → Dense(16,ReLU) → Dense(1)` per `docs/objective_b_implementation.md`. |
 | **D6** | **Evaluation:** MAE/RMSE of IV change + **direction hit-rate**, then downstream **premium MAPE with vs without** the IV forecast (the objective's real payoff). |
-| **D7** | **Artifacts:** `volatility_forecast_colab.ipynb`, `model/iv_forecast_model.keras`, `model/iv_scaler.pkl`, `src/iv_forecast.py`, `test_colab_volatility.py`. |
+| **D7** | **Artifacts:** `volatility_forecast_colab.ipynb`, `model/iv_forecast_model.keras`, `model/iv_scaler.pkl`, `src/iv_forecast.py`, `objective_approch/objective2/tests/test_colab_volatility.py`. |
 
 ## Confirmations
 

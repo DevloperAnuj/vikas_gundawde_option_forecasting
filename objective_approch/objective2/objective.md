@@ -45,3 +45,13 @@ the data reality and decisions are fixed in [phase0](phase0/phase0.md).
 **derived by inversion** (as in objective 1). A daily constant-maturity ATM IV
 series (494 days) and ~590k per-contract consecutive transitions are available to
 build the change target from.
+
+## Runnable checks
+
+```bash
+# notebook end-to-end (GARCH baseline, daily LSTM, per-strike MLP, artifact export)
+.venv/Scripts/python objective_approch/objective2/tests/test_colab_volatility.py
+
+# IV-forecast → premium integration (phase 3)
+.venv/Scripts/python objective_approch/objective2/tests/test_iv_forecast.py
+```

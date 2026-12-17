@@ -58,7 +58,7 @@ the deep model needs the **data-rich per-strike target** to be justified.
 | Model + scaler | `model/iv_forecast_model.keras`, `model/iv_scaler.pkl` |
 | Metrics | `model/iv_forecast_metrics.json` |
 | Training + test plot | `model/iv_training_history.png` |
-| Local pre-Colab harness | `test_colab_volatility.py` |
+| Local pre-Colab harness | [`../tests/test_colab_volatility.py`](../tests/test_colab_volatility.py) |
 
 ## Verification
 

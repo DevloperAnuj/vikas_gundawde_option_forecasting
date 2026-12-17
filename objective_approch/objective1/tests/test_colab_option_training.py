@@ -1,21 +1,26 @@
 """
 test_colab_option_training.py – Local end-to-end smoke test for the training notebook.
 
-Runs every cell of option_trading_colab_training.ipynb with Colab-only bits mocked
-(shell/magic lines, google.colab.files) and real code (yfinance, synthetic data,
-Greeks, model build/fit/eval/export) executed for real. Epochs are reduced only to
-keep the smoke test fast; the notebook itself is left untouched.
+Objective 1 (a). Runs every cell of option_trading_colab_training.ipynb with
+Colab-only bits mocked (shell/magic lines, google.colab.files) and real code
+(yfinance, synthetic data, Greeks, model build/fit/eval/export) executed for real.
+Epochs are reduced only to keep the smoke test fast; the notebook itself is untouched.
 
-    .venv/Scripts/python test_colab_option_training.py
+Run from anywhere (the script locates the project root itself):
+
+    .venv/Scripts/python objective_approch/objective1/tests/test_colab_option_training.py
 """
 
 import json
 import shutil
+import sys
 from pathlib import Path
 
-from colab_harness import run_notebook
+ROOT = Path(__file__).resolve().parents[3]      # repo root (objective_approch/<obj>/tests/)
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-ROOT = Path(__file__).resolve().parent
+from colab_harness import run_notebook  # noqa: E402
 NB = ROOT / "option_trading_colab_training.ipynb"
 WORKDIR = ROOT / ".colab_local_run"
 REAL_PARQUET = ROOT / "data" / "nifty_options_real.parquet"

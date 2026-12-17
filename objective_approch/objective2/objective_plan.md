@@ -41,4 +41,4 @@ phase1 (GARCH baseline, 5y returns)
 - `volatility_forecast_colab.ipynb`
 - `model/iv_forecast_model.keras`, `model/iv_scaler.pkl`
 - `src/iv_forecast.py`
-- `test_colab_volatility.py` (local pre-Colab harness, per AGENTS.md)
+- `test_colab_volatility.py` (local pre-Colab harness, per AGENTS.md) → `objective_approch/objective2/tests/`

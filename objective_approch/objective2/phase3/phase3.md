@@ -19,7 +19,7 @@
    radio. Mode B predicts the IV change and feeds the **updated IV** into the Greeks,
    the Black-Scholes reference and the premium CNN-LSTM, and shows the predicted
    change explicitly.
-3. **End-to-end verification** (`test_iv_forecast.py`) — compares the premium model's
+3. **End-to-end verification** (`../tests/test_iv_forecast.py`) — compares the premium model's
    next-day **time-value** error using today's IV (Mode A) vs the forecast IV (Mode B),
    against the realised next-day time value from the market.
 
@@ -53,9 +53,9 @@ the right direction.
 | IV-forecast module | `src/iv_forecast.py` |
 | Dashboard Mode A/B | `app.py` |
 | Verification result | `model/iv_premium_verification.json` |
-| Runnable check | `test_iv_forecast.py` |
+| Runnable check | [`../tests/test_iv_forecast.py`](../tests/test_iv_forecast.py) |
 
 ## Verification
 
-`test_iv_forecast.py` → **PASSED**; Streamlit app boots cleanly headless (Mode A and
+[`../tests/test_iv_forecast.py`](../tests/test_iv_forecast.py) → **PASSED**; Streamlit app boots cleanly headless (Mode A and
 Mode B both wired).

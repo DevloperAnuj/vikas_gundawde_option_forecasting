@@ -1,22 +1,28 @@
 """
 test_colab_volatility.py – Local pre-Colab smoke test for the volatility notebook.
 
-Runs every cell of volatility_forecast_colab.ipynb with Colab-only bits mocked
-(shell/magic lines, google.colab) and the real parquet + 5y history copied into the
-run dir. Everything else — IV inversion, GARCH fit, forecasts, metrics — runs for real.
+Objective 2 (b). Runs every cell of volatility_forecast_colab.ipynb with Colab-only
+bits mocked (shell/magic lines, google.colab) and the real parquet + 5y history copied
+into the run dir. Everything else — IV inversion, GARCH fit, LSTM/MLP training,
+metrics — runs for real.
 
-    .venv/Scripts/python test_colab_volatility.py
+Run from anywhere (the script locates the project root itself):
+
+    .venv/Scripts/python objective_approch/objective2/tests/test_colab_volatility.py
 """
 
 import json
 import shutil
+import sys
 from pathlib import Path
 
 import numpy as np
 
-from colab_harness import run_notebook
+ROOT = Path(__file__).resolve().parents[3]      # repo root
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-ROOT = Path(__file__).resolve().parent
+from colab_harness import run_notebook  # noqa: E402
 NB = ROOT / "volatility_forecast_colab.ipynb"
 WORKDIR = ROOT / ".colab_local_run_vol"
 INPUTS = [ROOT / "data" / "nifty_options_real.parquet",

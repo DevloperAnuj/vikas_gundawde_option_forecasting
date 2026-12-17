@@ -59,7 +59,7 @@
 | Model + scaler | `model/iv_perstrike_model.keras`, `model/iv_perstrike_scaler.pkl` |
 | Metrics | `model/iv_perstrike_metrics.json` |
 | Training + fit plot | `model/iv_perstrike_plot.png` |
-| Local pre-Colab harness | `test_colab_volatility.py` |
+| Local pre-Colab harness | [`../tests/test_colab_volatility.py`](../tests/test_colab_volatility.py) |
 
 ## Verification
 

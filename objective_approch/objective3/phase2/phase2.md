@@ -37,6 +37,6 @@ Input (batch, 10, 8)
 
 ## Verification
 
-Local end-to-end smoke run `test_colab_option_training.py` → `PASSED`
+Local end-to-end smoke run `../../objective1/tests/test_colab_option_training.py` → `PASSED`
 (CNN-LSTM beat the linear baseline by ~45% MSE after only 2 epochs).
 Full run happens on the Colab T4 GPU.

@@ -58,7 +58,7 @@ realised vol RMSE = 3.19 / MAE = 2.49.
 | IV series | `data/iv_series_atm.csv` |
 | Baseline metrics | `model/garch_metrics.json` |
 | IV vs GARCH vs realised vol | `model/volatility_history.png` |
-| Local pre-Colab harness | `test_colab_volatility.py` |
+| Local pre-Colab harness | [`../tests/test_colab_volatility.py`](../tests/test_colab_volatility.py) |
 
 ## Verification
 

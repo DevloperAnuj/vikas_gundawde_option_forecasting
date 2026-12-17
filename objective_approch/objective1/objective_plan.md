@@ -30,7 +30,7 @@ phase1 (data + Greeks)
 
 - **Greeks source — settled.** NSE exposes neither Greeks nor IV, so both are
   derived via Black-Scholes (NIFTY options are European → BS is the correct model);
-  validated by [`test_greeks.py`](../../../test_greeks.py) — see [phase6](phase6/phase6.md).
+  validated by [`test_greeks.py`](../tests/test_greeks.py) — see [phase6](phase6/phase6.md).
 - **Retrain — done.** The six regime artifacts are shipped to `model/`
   (`model/test_metrics.json`): CNN-LSTM beats Linear Regression on 6/6 regimes.
 - **Model quality:** ITM/OTM regimes are data-rich; ATM regimes are thinner (ATM time

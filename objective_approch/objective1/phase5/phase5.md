@@ -44,7 +44,7 @@ it produces the **per-segment CNN-vs-LR(-vs-BS)** comparison objective (d) needs
 | Training loop (6 models) | notebook cells 16, 18 |
 | Per-regime comparison | notebook cell 20 |
 | Regime routing | `src/predictor.py`, `src/utils.py`, `app.py` |
-| Smoke test | `test_colab_option_training.py` |
+| Smoke test | [`../tests/test_colab_option_training.py`](../tests/test_colab_option_training.py) |
 
 ## Verification
 

@@ -1,13 +1,18 @@
 """test_greeks.py – runnable check that the NSE-derived Greeks are correct.
 
-Gap #4 context: NSE publishes neither IV nor Greeks, so the pipeline derives
-both — IV by inverting Black-Scholes on the traded premium, Greeks analytically
-from (S, K, T, r, IV). NIFTY options are European-style, so Black-Scholes is the
-theoretically correct model. This test proves the derivation math is correct
-against the independent py_vollib library and internal identities.
+Objective 1 (a). Gap #4 context: NSE publishes neither IV nor Greeks, so the pipeline
+derives both — IV by inverting Black-Scholes on the traded premium, Greeks
+analytically from (S, K, T, r, IV). NIFTY options are European-style, so
+Black-Scholes is the theoretically correct model. This test proves the derivation
+math is correct against the independent py_vollib library and internal identities.
 
-Run:  .venv/Scripts/python test_greeks.py
+Run from anywhere (the script locates the project root itself):
+
+    .venv/Scripts/python objective_approch/objective1/tests/test_greeks.py
 """
+
+import sys
+from pathlib import Path
 
 import numpy as np
 from py_vollib.black_scholes import black_scholes as bsp
@@ -16,7 +21,11 @@ from py_vollib.black_scholes.greeks.analytical import (
 )
 from py_vollib.black_scholes.implied_volatility import implied_volatility
 
-from src.utils import black_scholes_greeks
+ROOT = Path(__file__).resolve().parents[3]      # repo root
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.utils import black_scholes_greeks  # noqa: E402
 
 R = 0.065
 S0 = 22500.0

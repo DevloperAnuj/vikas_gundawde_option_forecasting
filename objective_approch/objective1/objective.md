@@ -39,4 +39,14 @@ premium. This is different from simply subtracting intrinsic after the fact.
 - `src/predictor.py` — inference + `model_target()`
 - `app.py` — Greeks panel + time-value breakdown
 - `model/model_meta.json` — declares the model target
-- `test_greeks.py` — validates the Black-Scholes-derived Greeks/IV ([phase6](phase6/phase6.md))
+- `tests/test_greeks.py` — validates the Black-Scholes-derived Greeks/IV ([phase6](phase6/phase6.md))
+
+## Runnable checks
+
+```bash
+# notebook end-to-end (data, Greeks, six regime models, export)
+.venv/Scripts/python objective_approch/objective1/tests/test_colab_option_training.py
+
+# Black-Scholes Greeks / IV derivation (gap #4)
+.venv/Scripts/python objective_approch/objective1/tests/test_greeks.py
+```

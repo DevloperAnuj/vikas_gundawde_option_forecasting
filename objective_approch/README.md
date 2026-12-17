@@ -38,6 +38,17 @@ objective_approch/
 
 **Status legend:** `Done` · `Partial` · `Planned`
 
+## Runnable checks
+
+Every objective keeps its checks in `<objective>/tests/` — run from the project root:
+
+| Objective | Command |
+|-----------|---------|
+| 1 (a) | `.venv/Scripts/python objective_approch/objective1/tests/test_colab_option_training.py` |
+| 1 (a) | `.venv/Scripts/python objective_approch/objective1/tests/test_greeks.py` |
+| 2 (b) | `.venv/Scripts/python objective_approch/objective2/tests/test_colab_volatility.py` |
+| 2 (b) | `.venv/Scripts/python objective_approch/objective2/tests/test_iv_forecast.py` |
+
 ## Source of truth
 
 - Plan: `plan.md`

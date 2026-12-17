@@ -39,7 +39,7 @@ Derivation chain: `lastPrice` → invert BS → **IV** → analytic BS → **Δ,
 
 ## Validation
 
-`test_greeks.py` (runnable, no framework):
+[`../tests/test_greeks.py`](../tests/test_greeks.py) (runnable, no framework):
 
 | Check | Result |
 |---|---|
@@ -65,8 +65,8 @@ This confirms the derivation **math** is exact; the only residual assumption is
 |---|---|
 | Greeks function | `src/utils.py::black_scholes_greeks`; notebook cell 10 (`bs_greeks`) |
 | IV inversion | notebook cell 10 (`implied_volatility`) |
-| Validation test | `test_greeks.py` |
+| Validation test | [`../tests/test_greeks.py`](../tests/test_greeks.py) |
 
 ## Verification
 
-`.venv/Scripts/python test_greeks.py` → **ALL GREEK CHECKS PASSED**.
+`.venv/Scripts/python objective_approch/objective1/tests/test_greeks.py` → **ALL GREEK CHECKS PASSED**.

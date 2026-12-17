@@ -24,5 +24,5 @@
 
 ## Verification
 
-`test_colab_option_training.py` asserts per-group sequences were built
+`../../objective1/tests/test_colab_option_training.py` asserts per-group sequences were built
 (`all_X` non-empty) and `X_seq.shape[1] == SEQ_LEN`.

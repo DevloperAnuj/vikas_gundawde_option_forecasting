@@ -37,7 +37,7 @@ solving the objective.
 
 ## Verification
 
-`test_colab_option_training.py` asserts `TARGET_COL == 'time_value'`, that
+`../tests/test_colab_option_training.py` asserts `TARGET_COL == 'time_value'`, that
 `model_meta.json` exists with `target == 'time_value'`, and that metrics are
 finite. The Colab T4 run completed; `model/` now holds the retrained artifacts and
 `model/model_meta.json` reports `target='time_value'` (verified loadable locally
