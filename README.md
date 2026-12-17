@@ -251,11 +251,12 @@ Open your browser at `http://localhost:8501`
 | **Sidebar** | Input current market conditions: spot price, strike, expiry, IV, risk-free rate, open interest |
 | **IV mode (Objective b)** | Manual IV, or **auto-forecast**: the per-strike deep model predicts tomorrow's IV change and feeds the updated IV to the model |
 | **Greeks panel** | Auto-computed Delta, Gamma, Theta, Vega from Black-Scholes |
-| **Prediction box** | CNN-LSTM predicted premium in INR with B-S comparison |
+| **Prediction box** | CNN-LSTM predicted premium in INR, the active regime model, the regime's held-out test accuracy, and the B-S comparison |
 | **Candlestick chart** | Interactive Nifty50 90-day price chart with prediction annotation and strike line |
 | **Payoff diagram** | Premium vs strike curve (B-S vs CNN-LSTM prediction point) |
 | **Reasoning panel** | Explains *why* the model predicted that price — moneyness, value breakdown, Greeks contribution, IV regime, OI signal, model gap analysis |
 | **Feature table** | All 8 inputs with exact values and plain-English role descriptions |
+| **Model Performance panel** | Per-regime CNN-LSTM vs Linear Regression metrics (MSE/MAE/R²/MAPE) plus the objective-(b) volatility comparison (deep MLP vs random-walk/ridge, GARCH vs RW) |
 
 ---
 

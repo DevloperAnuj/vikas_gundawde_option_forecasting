@@ -112,7 +112,7 @@ with st.sidebar:
         manual_vega = st.number_input("Vega (per 1% IV)", value=5.0, step=0.1, format="%.4f")
 
     st.divider()
-    with st.expander("Model Performance (test set)", expanded=False):
+    with st.expander("Model Performance (test set)", expanded=True):
         import json as _json
         from pathlib import Path as _Path
         _mdir = _Path(__file__).resolve().parent / "model"
@@ -287,6 +287,22 @@ with left_col:
                 delta=f"{delta_pct:+.1f}% vs B-S",
                 delta_color="normal",
             )
+
+        # Held-out test accuracy for the active regime (objective d reporting)
+        try:
+            import json as _j
+            from pathlib import Path as _P
+            _m = _j.loads(
+                (_P(__file__).resolve().parent / "model" / "test_metrics.json").read_text()
+            ).get(regime_key)
+            if _m:
+                st.caption(
+                    f"**{regime_key}** held-out test: MAE ₹{_m['mae']:.1f} · "
+                    f"MAPE {_m['mape']:.1f}% · R² {_m['r2']:.3f} "
+                    f"(Linear Regression R² {_m['r2_lr']:.3f})."
+                )
+        except Exception:
+            pass
     else:
         st.warning(
             "**Model not loaded.** Place the six `option_model_<REGIME>.keras`, "
