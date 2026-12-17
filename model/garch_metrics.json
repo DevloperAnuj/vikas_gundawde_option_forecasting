@@ -1,0 +1,45 @@
+{
+  "phase": "objective2-phase1-garch",
+  "n_days": 494,
+  "fit_returns": 738,
+  "eval_start": "2024-12-17",
+  "eval_end": "2026-12-17",
+  "garch_params": {
+    "mu": 0.09431904943626265,
+    "omega": 0.0654636150305816,
+    "alpha": 0.16794102240835124,
+    "beta": 0.755193400897575,
+    "persistence": 0.9231344233059262
+  },
+  "iv_level_mean": 14.00884962322724,
+  "garch_vol_mean": 13.380468587753658,
+  "offset": 0.6236773689275653,
+  "vol_level": {
+    "corr_iv_vs_garch": 0.6167084519358027,
+    "rv21_rmse": 3.19425161708449,
+    "rv21_mae": 2.4922730418941805
+  },
+  "iv_change": {
+    "rw": {
+      "n": 493,
+      "mae": 1.52935220266777,
+      "rmse": 2.465892347647342,
+      "direction_hit": NaN,
+      "direction_n": 0
+    },
+    "garch_raw": {
+      "n": 493,
+      "mae": 2.329858860943588,
+      "rmse": 3.179355030551048,
+      "direction_hit": 0.6004056795131846,
+      "direction_n": 493
+    },
+    "garch_calibrated": {
+      "n": 493,
+      "mae": 2.279840759591914,
+      "rmse": 3.119348625469757,
+      "direction_hit": 0.6085192697768763,
+      "direction_n": 493
+    }
+  }
+}
