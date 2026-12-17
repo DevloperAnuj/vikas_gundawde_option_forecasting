@@ -25,7 +25,7 @@
 
 ## Current state
 
-Not started. Depends on Phases 1–2.
+Scoped — see [phase0](../phase0/phase0.md). Depends on Phases 1–2.
 
 ## Verification (planned)
 

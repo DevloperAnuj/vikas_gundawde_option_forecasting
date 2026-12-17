@@ -22,8 +22,9 @@
 
 ## Current state
 
-Not started. Design note and target state diagram already captured in
-`docs/objective_b_implementation.md`.
+Scoped — see [phase0](../phase0/phase0.md). Primary target is the daily
+constant-maturity ATM IV change; per-strike change is the secondary target.
+Design note and target-state diagram in `docs/objective_b_implementation.md`.
 
 ## Verification (planned)
 

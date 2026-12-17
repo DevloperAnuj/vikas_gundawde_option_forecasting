@@ -26,6 +26,7 @@ build. This phase fixes the data definition before any model is trained.
 | **IV column** | ❌ **absent** — NSE bhavcopy has only price, OI, underlying |
 | Consecutive-day transitions per contract | **590,131** → per-strike IV change is abundant |
 | `data/nifty_hist_2y.csv` | 494 daily Nifty returns, same dates → GARCH input |
+| `data/nifty_hist_5y.csv` | **1,233** daily Nifty returns (2021-12-20 → 2026-12-16) — longer GARCH fit |
 
 > ⚠️ The original plan assumed an options chain *with* an `impliedVolatility`
 > column. It does not exist. **IV must be derived by inverting Black-Scholes**
@@ -41,14 +42,14 @@ build. This phase fixes the data definition before any model is trained.
 
 The nearest-expiry series is inflated by **weekly expiry-rollover jumps**; the
 constant-maturity series is materially cleaner (PE change std halves). → **use
-constant maturity** (or full term-structure interpolation) as the primary series.
+constant-maturity** (or full term-structure interpolation) as the primary series.
 
 ## Scope decisions
 
 | # | Decision |
 |---|---|
 | **D1** | **Two targets.** Primary: daily **constant-maturity (~30d) ATM IV change** for the LSTM/GARCH. Secondary: per-strike `diff(IV)` within `(strike, expiry, type)` — this is the literal "premium values of the strike price" wording. |
-| **D2** | **Data:** reuse the real parquet; IV by inversion. GARCH baseline on `data/nifty_hist_2y.csv` (494 matching dates). |
+| **D2** | **Data:** reuse the real parquet; IV by inversion. GARCH fit on **5 years** of Nifty returns (`data/nifty_hist_5y.csv`, 1,233 rows, committed offline — more data → better GARCH estimates); both models evaluated on the shared **2y IV window** (494 days). |
 | **D3** | **Features** (window ≥20d): log return, daily range, `|return|`, 5d/21d realized vol, current IV, OI change, put-call ratio. |
 | **D4** | **Baseline:** GARCH(1,1) via the `arch` package (new dependency). |
 | **D5** | **Model:** `LSTM(64) → LSTM(32) → Dense(16,ReLU) → Dense(1)` per `docs/objective_b_implementation.md`. |

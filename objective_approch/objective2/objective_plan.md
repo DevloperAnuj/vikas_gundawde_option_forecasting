@@ -31,8 +31,8 @@ phase1 (GARCH baseline, 3y returns)
   per-strike `diff(IV)` inside `(strike, expiry, type)` — the literal synopsis
   wording.
 - **Baseline:** GARCH(1,1) via the `arch` package (added to `requirements.txt`).
-- **Data:** real parquet (494 days, 590k consecutive transitions) +
-  `data/nifty_hist_2y.csv` for the GARCH returns.
+- **Data:** real parquet (494 days, 590k consecutive transitions) + `data/nifty_hist_5y.csv`
+  (1,233 rows) for the GARCH returns; evaluate both models on the shared 2y window.
 
 ## Deliverables
 
