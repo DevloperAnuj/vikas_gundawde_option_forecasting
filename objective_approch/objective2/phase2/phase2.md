@@ -67,6 +67,6 @@ split, LSTM train, baseline comparison and artifact export all run locally).
 
 ## Next step
 
-The **per-strike** secondary target (~590k per-contract transitions) is where a deep
-model has enough data to be tested fairly; it is the natural continuation of this
-objective.
+✅ Done as [phase2b](../phase2b/phase2b.md): the per-strike deep model reaches
+**R² ≈ 0.21** and beats the random walk by **11% RMSE** — the positive result this
+objective needed.

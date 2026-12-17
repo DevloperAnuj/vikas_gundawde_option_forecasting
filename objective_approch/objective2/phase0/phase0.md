@@ -88,7 +88,7 @@ primary series; the per-strike model is reported alongside as the strike-level r
 
 | # | Decision |
 |---|---|
-| **D1** | **Two targets.** Primary: daily **constant-maturity (~30d) ATM IV change** for the LSTM/GARCH. Secondary: per-strike `diff(IV)` within `(strike, expiry, type)` — this is the literal "premium values of the strike price" wording. |
+| **D1** | **Two targets.** Primary: daily **constant-maturity (~30d) ATM IV change** for the LSTM/GARCH. Secondary: per-strike `diff(IV)` within `(strike, expiry, type)` — the literal "premium values of the strike price" wording. Implemented in [phase2b](phase2b/phase2b.md) with an `OI > 0` liquidity filter. |
 | **D2** | **Data:** reuse the real parquet; IV by inversion. GARCH fit on **5 years** of Nifty returns (`data/nifty_hist_5y.csv`, 1,233 rows, committed offline — more data → better GARCH estimates); both models evaluated on the shared **2y IV window** (494 days). |
 | **D3** | **Features** (window ≥20d): log return, daily range, `|return|`, 5d/21d realized vol, current IV, OI change, put-call ratio. |
 | **D4** | **Baseline:** GARCH(1,1) via the `arch` package (new dependency). |

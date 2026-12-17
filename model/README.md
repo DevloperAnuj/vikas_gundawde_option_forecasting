@@ -33,6 +33,10 @@ on Google Colab (T4 GPU), trained on the **real 2-year NSE F&O bhavcopy dataset*
 | `iv_scaler.pkl` | Feature scaler for the IV-change model | `src/iv_forecast.py` (phase 3) |
 | `iv_forecast_metrics.json` | Phase-2 held-out metrics: LSTM vs RW / AR(1) / GARCH | objective (b) |
 | `iv_training_history.png` | LSTM IV-change training curves + held-out test fit | report / objective (b) |
+| `iv_perstrike_model.keras` | Objective 2 (b) phase-2b **per-strike** IV-change MLP | objective (b) |
+| `iv_perstrike_scaler.pkl` | Feature scaler for the per-strike model | objective (b) |
+| `iv_perstrike_metrics.json` | Phase-2b time-based metrics: MLP vs RW / ridge | objective (b) |
+| `iv_perstrike_plot.png` | Per-strike MLP training + predicted-vs-actual fit | report / objective (b) |
 | `training_history.png` | 2×3 grid of per-regime training curves — see below | report / top-level README |
 | `.gitkeep` | Keeps the otherwise-empty folder tracked by git. | — |
 

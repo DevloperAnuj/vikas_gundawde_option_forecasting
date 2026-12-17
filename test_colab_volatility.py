@@ -49,7 +49,10 @@ def main() -> int:
     # 3. artifacts written
     for fname in ["iv_series_atm.csv", "garch_metrics.json", "volatility_history.png",
                   "iv_forecast_model.keras", "iv_scaler.pkl",
-                  "iv_forecast_metrics.json", "iv_training_history.png"]:
+                  "iv_forecast_metrics.json", "iv_training_history.png",
+                  "iv_panel_per_strike.parquet", "iv_perstrike_model.keras",
+                  "iv_perstrike_scaler.pkl", "iv_perstrike_metrics.json",
+                  "iv_perstrike_plot.png"]:
         f = WORKDIR / fname
         assert f.exists() and f.stat().st_size > 0, f"missing/empty artifact: {fname}"
 
@@ -77,6 +80,17 @@ def main() -> int:
     for k, v in pm["test"].items():
         print(f"[test]   {k:10s} MAE={v['mae']:.3f} RMSE={v['rmse']:.3f} "
               f"hit={v['direction_hit']:.2f}")
+
+    # 5. phase-2b per-strike deep model
+    pm2 = json.loads((WORKDIR / "iv_perstrike_metrics.json").read_text())
+    assert pm2["phase"] == "objective2-phase2b-perstrike", pm2["phase"]
+    assert pm2["test"]["mlp"]["n"] > 100, pm2["test"]["mlp"]
+    for key in ("rw", "ridge", "mlp"):
+        assert np.isfinite(pm2["test"][key]["r2"]), (key, pm2["test"][key])
+    print("\n[test] phase 2b — per-strike deep model:")
+    for k, v in pm2["test"].items():
+        print(f"[test]   {k:6s} MAE={v['mae']:.3f} RMSE={v['rmse']:.3f} "
+              f"R2={v['r2']:+.3f} hit={v['direction_hit']:.2f}")
     return 0
 
 
