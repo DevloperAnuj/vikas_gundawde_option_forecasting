@@ -25,8 +25,10 @@
 `streamlit run app.py`; the B-S reference and deviation render with no errors
 and update with inputs.
 
-## Caveat
+## Caveat (resolved)
 
-The synopsis wording *"by computing volatilities"* is only partially satisfied —
-the comparison is against B-S price and a linear baseline, not yet a
-volatility-model comparison. GARCH/IV comparison is objective (b) work.
+Phase 2 on its own compares against the B-S *price* and a linear baseline, so the
+synopsis wording *"by computing volatilities"* was only partially satisfied at that
+point. It is now closed: the volatility-model comparison (GARCH / random walk / deep
+IV-change model) from objective 2 is reported in [phase3](phase3.md) and surfaced in
+the dashboard.
