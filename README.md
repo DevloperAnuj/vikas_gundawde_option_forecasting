@@ -176,13 +176,14 @@ Nifty50 OHLCV          NSE Options Chain
 
 ### Step 1 — Train the model in Google Colab
 
-1. Open `colab_training.ipynb` in [Google Colab](https://colab.research.google.com)
+1. Open `option_trading_colab_training.ipynb` in [Google Colab](https://colab.research.google.com)
 2. Set runtime to **GPU** (Runtime → Change runtime type → T4 GPU)
 3. Run all cells from top to bottom
-4. The last cell downloads four files — save them:
+4. The last cell downloads five files — save them:
    - `option_model.keras`
    - `scaler.pkl`
    - `feature_columns.pkl`
+   - `model_meta.json`
    - `training_history.png`
 
 ### Step 2 — Place model artifacts locally
@@ -191,7 +192,10 @@ Nifty50 OHLCV          NSE Options Chain
 model/
 ├── option_model.keras
 ├── scaler.pkl
-└── feature_columns.pkl
+├── feature_columns.pkl
+├── model_meta.json       # declares target = time_value
+├── training_history.png  # training curves (see model/README.md)
+└── README.md             # explains every file in this folder
 ```
 
 ### Step 3 — Set up local environment
@@ -255,9 +259,9 @@ Results are printed in the Colab notebook as a comparison table between **CNN-LS
 
 The plot below shows training vs validation loss curves across epochs, generated automatically at the end of the Colab training run and saved as `training_history.png`.
 
-![Training History](training_history.png)
+![Training History](model/training_history.png)
 
-> **Note:** `training_history.png` is produced by `colab_training.ipynb` (final cell). Run the notebook to generate it, then place it in the project root to render this chart.
+> **Note:** `training_history.png` is produced by `option_trading_colab_training.ipynb` (final cell) and saved into `model/`. See [`model/README.md`](model/README.md) for how to read the curves.
 
 ---
 
