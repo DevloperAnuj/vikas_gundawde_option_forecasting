@@ -8,7 +8,7 @@
 |---|---|
 | **Objective** | (a) — 1 of 4 |
 | **Domain** | Deep learning · option pricing |
-| **Status** | Implemented on real NSE bhavcopy data — artifacts in `model/` |
+| **Status** | Implemented — real NSE bhavcopy data, six CE/PE × ITM/ATM/OTM models |
 
 ## What it means
 

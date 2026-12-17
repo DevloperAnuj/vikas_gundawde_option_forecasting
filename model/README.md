@@ -1,23 +1,37 @@
 # `model/` — Trained model artifacts
 
-Everything here is produced by [`../option_trading_colab_training.ipynb`](../option_trading_colab_training.ipynb)
-running on Google Colab (T4 GPU) over the **real 2-year NSE F&O bhavcopy dataset**
-(`data/nifty_options_real.parquet`, 817,667 rows, 2024-12 → 2026-12).
+Produced by [`../option_trading_colab_training.ipynb`](../option_trading_colab_training.ipynb)
+on Google Colab (T4 GPU), trained on the **real 2-year NSE F&O bhavcopy dataset**
+(`../data/nifty_options_real.parquet`, 817,667 rows, 2024-12 → 2026-12).
 
-For **Objective 1 (a)** the network learns to approximate **time value**
-(`premium − intrinsic`), not the raw premium. The dashboard rebuilds the
-premium from it: `premium = predicted_time_value + intrinsic_value`.
+## Objective coverage
+- **Objective 1 (a):** the networks approximate **time value** (`premium − intrinsic`).
+- **Synopsis §7 / gap #2:** **six separate models** — one per regime
+  **CE / PE × ITM / ATM / OTM** (each option type trained separately for each
+  moneyness band). The dashboard routes to the right model automatically.
+- Moneyness rule (§7): `ATM` if `|S − K| ≤ 1% × S`, else `ITM` if intrinsic > 0,
+  else `OTM`. The 1% band is stored in `model_meta.json` (`atm_band`) so training
+  and inference cannot drift.
 
 ## Files in this folder
 
 | File | What it is | Loaded by |
 |------|------------|-----------|
-| `option_model.keras` | Trained **CNN-LSTM**. Input `(batch, seq_len=10, features=8)` → Conv1D×2 → MaxPool → LSTM×2 → Dense×2 → `Dense(1, name="time_value_out")`. Outputs the **time value** in ₹. | `src/predictor.py::_load_model()` |
-| `scaler.pkl` | Fitted `sklearn` `StandardScaler` for the 8 features. Must be applied to user inputs before inference. | `src/utils.py::normalize_input()` |
-| `feature_columns.pkl` | Ordered list of the 8 feature names the model was trained on (order matters). | `src/utils.py::_load_artifacts()` |
-| `model_meta.json` | `{"target": "time_value", "features": [...], "seq_len": 10}`. Tells the app what the model predicts. | `src/predictor.py::model_target()` |
-| `training_history.png` | Training curves (loss / MAE) — see below. | Report / top-level README |
+| `option_model_CE_ITM.keras` | CNN-LSTM for Call, In-The-Money | `src/predictor.py::_load_model("CE_ITM")` |
+| `option_model_CE_ATM.keras` | CNN-LSTM for Call, At-The-Money | `_load_model("CE_ATM")` |
+| `option_model_CE_OTM.keras` | CNN-LSTM for Call, Out-of-The-Money | `_load_model("CE_OTM")` |
+| `option_model_PE_ITM.keras` | CNN-LSTM for Put, In-The-Money | `_load_model("PE_ITM")` |
+| `option_model_PE_ATM.keras` | CNN-LSTM for Put, At-The-Money | `_load_model("PE_ATM")` |
+| `option_model_PE_OTM.keras` | CNN-LSTM for Put, Out-of-The-Money | `_load_model("PE_OTM")` |
+| `scalers.pkl` | **Per-regime** `StandardScaler` dict (`{'CE_ATM': scaler, ...}`) | `src/utils.py::normalize_input(regime)` |
+| `feature_columns.pkl` | Ordered list of the 8 feature names (same for all regimes) | `src/utils.py` |
+| `model_meta.json` | `{target, features, seq_len, atm_band, regimes, models}` — declares the target and the regime→file map | `src/predictor.py::_meta()` |
+| `test_metrics.json` | Per-regime test metrics: CNN-LSTM vs Linear Regression (MSE/MAE/R²/MAPE) | dashboard / objective (d) |
+| `training_history.png` | 2×3 grid of per-regime training curves — see below | report / top-level README |
 | `.gitkeep` | Keeps the otherwise-empty folder tracked by git. | — |
+
+> **Removed:** the earlier single unified `option_model.keras` + `scaler.pkl` were
+> deleted once the six regime models were verified.
 
 ## Feature order (must match `feature_columns.pkl`)
 
@@ -26,63 +40,68 @@ delta · gamma · theta · vega · time_to_expiry_years ·
 impliedVolatility · openInterest · underlying_close
 ```
 
-The four **Greeks are the first four inputs** — this is what Objective 1 (a)
-requires.
+The four **Greeks are the first four inputs** — Objective 1 (a). The vector is
+**identical for all six regimes**; specialisation comes from the separate model +
+separate scaler, not from extra features.
 
 ## How `model_meta.json` drives the app
 
-- `target = "time_value"` → the app treats the model output as time value and shows
-  `premium = time_value + intrinsic`.
-- File missing / `target = "premium"` (legacy model) → the app treats the output as
-  the full premium and derives time value by subtraction.
+```json
+{
+  "target": "time_value",
+  "features": ["delta", "gamma", "theta", "vega", "time_to_expiry_years",
+               "impliedVolatility", "openInterest", "underlying_close"],
+  "seq_len": 10,
+  "atm_band": 0.01,
+  "regimes": ["CE_ITM", "CE_ATM", "..."],
+  "models": { "CE_ITM": "option_model_CE_ITM.keras", "...": "..." }
+}
+```
+
+- `target = "time_value"` → app shows `premium = time_value + intrinsic`.
+- App computes the regime from `(option type, S, K)` using `atm_band`, then picks
+  `models[regime]` and the matching scaler.
+- Missing/legacy meta → app falls back to the single `option_model.keras`.
 
 ## Compatibility
 
-`option_model.keras` was serialized with **Keras 3.15.1 / TensorFlow 2.21**. The
-local environment must have `keras>=3.15.1` to deserialize it (older Keras fails
-with `GlorotUniform.__init__() got an unexpected keyword argument 'input_axes'`).
-This is enforced in [`../requirements.txt`](../requirements.txt).
+Serialized with **Keras 3.15.1 / TensorFlow 2.21**. The local environment needs
+`keras>=3.15.1` to deserialize (older Keras fails with
+`GlorotUniform.__init__() got an unexpected keyword argument 'input_axes'`).
+Enforced in [`../requirements.txt`](../requirements.txt).
 
 ## What `training_history.png` represents
 
-A two-panel Matplotlib figure (`figsize=(14, 4)`, `dpi=150`), generated by the
-notebook after training. The x-axis of both panels is the training **epoch**.
+A **2×3 grid** of Matplotlib subplots (one per regime), `figsize=(16, 7)`, `dpi=150`.
+The x-axis of each panel is the training **epoch**; each shows the MSE loss
+(blue = train, red = validation) for that regime's model.
 
 ```
-                 CNN-LSTM Training History
- ┌───────────────────────────┬───────────────────────────┐
- │  MSE Loss                 │  MAE                      │
- │  y = MSE (error²)         │  y = MAE (₹)              │
- │  blue = Train Loss        │  blue = Train MAE         │
- │  red  = Val Loss          │  red  = Val MAE           │
- └───────────────────────────┴───────────────────────────┘
+        CNN-LSTM Training History - per regime
+ ┌───────────┬───────────┬───────────┐
+ │  CE_ITM   │  CE_ATM   │  CE_OTM   │   y = MSE loss
+ ├───────────┼───────────┼───────────┤
+ │  PE_ITM   │  PE_ATM   │  PE_OTM   │   blue = Train, red = Val
+ └───────────┴───────────┴───────────┘
 ```
 
-**How to read it (current real-data run):**
+**How to read it:**
 
-- **Left — MSE Loss.** Mean-squared error (penalises large misses). The train
-  curve (blue) plunges from ~2.2e6 at epoch 0 to ~5e4 by epoch 2, then stays
-  flat. The validation curve (red) starts ~2.5e5 and settles at ~5e4.
-- **Right — MAE.** Mean absolute error in rupees. Train MAE falls from ~500 ₹ to
-  ~105 ₹ within two epochs, then eases to ~70 ₹. Validation MAE drops from
-  ~175 ₹ to ~65 ₹ and tracks the train curve closely.
-- **Interpretation.** Train and validation curves stay close after the first two
-  epochs — **good generalisation, no overfitting**. `EarlyStopping(patience=15,
-  restore_best_weights=True)` fired around epoch 31 and kept the best-validation
-  weights. Because validation is a held-out slice of the *real* option history,
-  the curves are noisier than a synthetic run but they overlap rather than
-  diverge.
-- **The vertical gap** between a blue and its red curve is the **generalisation
-  gap**; here it is small, which is healthy.
-
-> Earlier synthetic-data runs showed the train curve falling while validation
-> rose (overfitting). Moving to real NSE bhavcopy data removed that pattern.
+- Each panel is that regime's own training curve — the six panels are independent
+  models, so they can converge at different epochs.
+- Where the validation curve (red) tracks the train curve (blue), that regime
+  generalised well. A rising red curve means overfitting; `EarlyStopping(patience=15,
+  restore_best_weights=True)` then keeps the best-validation weights.
+- ITM regimes (blue-heavy, low MSE) and OTM regimes are data-rich and train
+  smoothly; ATM regimes are thinner and noisier (ATM time value is the most
+  non-linear), so expect a wider gap there.
 
 ## Reproduce
 
 1. Upload `data/nifty_options_real.parquet` next to the notebook on Colab
    (Files sidebar → upload). Without it the notebook falls back to synthetic data.
 2. Run `option_trading_colab_training.ipynb` on Colab with a T4 GPU.
-3. The final cell downloads `option_model.keras`, `scaler.pkl`,
-   `feature_columns.pkl`, `model_meta.json`, `training_history.png`.
-4. Drop the four model files here (this folder).
+3. The final cell downloads the six `*.keras` files plus `scalers.pkl`,
+   `feature_columns.pkl`, `model_meta.json`, `test_metrics.json`,
+   `training_history.png`.
+4. Drop those files here (this folder).

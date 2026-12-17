@@ -13,21 +13,26 @@ for this objective.
 | [phase2](phase2/phase2.md) | Time-value target & retrain | P2 | Done |
 | [phase3](phase3/phase3.md) | Local inference engine | P4 | Done |
 | [phase4](phase4/phase4.md) | Dashboard: Greeks & time-value display | P5 | Done |
+| [phase5](phase5/phase5.md) | Separate CE/PE × ITM/ATM/OTM models (§7 coverage) | P2.7-B | Done* |
+
+\* Code and local verification complete; the Colab retrain that ships the six
+artifacts to `model/` is still pending.
 
 ## Order / dependencies
 
 ```
 phase1 (data + Greeks)
    └── phase2 (target = time_value, train & export)
-          └── phase3 (load model, single-point inference)
-                 └── phase4 (dashboard shows Greeks -> time value)
+          ├── phase3 (load model, single-point inference)
+          ├── phase4 (dashboard shows Greeks -> time value)
+          └── phase5 (six CE/PE × ITM/ATM/OTM regime models, §7)
 ```
 
 ## Open items
 
-- **Coverage:** CE + near-ATM only; PE and full ITM/ATM/OTM handling still to do
-  (synopsis §7).
 - **Greeks source:** computed via Black-Scholes; NSE exposes neither Greeks nor IV
   (IV recovered by inversion).
-- **Model quality:** retrained on the real 2-year bhavcopy dataset — validation now
-  tracks training (no overfitting), early stop ~epoch 31 (see `model/README.md`).
+- **Retrain:** six regime models are built and locally verified; the Colab run that
+  ships the six artifacts to `model/` is still pending.
+- **Model quality:** ITM/OTM regimes are data-rich; ATM regimes are thinner (ATM time
+  value is the most non-linear) — watch per-regime R² in `test_metrics.json`.

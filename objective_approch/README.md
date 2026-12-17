@@ -31,7 +31,7 @@ objective_approch/
 
 | Objective | Phases | Done | Partial | Planned |
 |-----------|:------:|:----:|:-------:|:-------:|
-| 1 (a) Greeks → time value | 4 | 4 | – | – |
+| 1 (a) Greeks → time value | 5 | 5 | – | – |
 | 2 (b) IV change          | 3 | –  | – | 3 |
 | 3 (c) CNN-LSTM price     | 3 | 3  | – | – |
 | 4 (d) comparison         | 3 | 2  | 1 | – |

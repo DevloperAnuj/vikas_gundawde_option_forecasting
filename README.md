@@ -16,8 +16,8 @@ Traditional option pricing models such as Black-Scholes rely on fixed mathematic
 |------|--------|
 | **Domain** | Quantitative Finance / Financial Machine Learning |
 | **Asset** | Nifty50 Index Options (NSE India) |
-| **Option Type** | Call options (CE), near ATM |
-| **Model** | CNN-LSTM (Convolutional Neural Network + Long Short-Term Memory) |
+| **Option Type** | Call (CE) **and** Put (PE) — 6 separate models: CE/PE × ITM/ATM/OTM |
+| **Model** | CNN-LSTM (one per moneyness regime) |
 | **Baseline** | Linear Regression (for comparison) |
 | **Interface** | Interactive Streamlit web dashboard |
 | **Training** | Google Colab (GPU) |
@@ -179,23 +179,31 @@ Nifty50 OHLCV          NSE Options Chain
 1. Open `option_trading_colab_training.ipynb` in [Google Colab](https://colab.research.google.com)
 2. Set runtime to **GPU** (Runtime → Change runtime type → T4 GPU)
 3. Run all cells from top to bottom
-4. The last cell downloads five files — save them:
-   - `option_model.keras`
-   - `scaler.pkl`
+4. The last cell downloads **six `*.keras` models** plus these files — save them:
+   - `option_model_CE_ITM.keras`, `option_model_CE_ATM.keras`, `option_model_CE_OTM.keras`
+   - `option_model_PE_ITM.keras`, `option_model_PE_ATM.keras`, `option_model_PE_OTM.keras`
+   - `scalers.pkl`  (per-regime scalers)
    - `feature_columns.pkl`
-   - `model_meta.json`
+   - `model_meta.json`  (target + regime→model map)
+   - `test_metrics.json`
    - `training_history.png`
 
 ### Step 2 — Place model artifacts locally
 
 ```
 model/
-├── option_model.keras
-├── scaler.pkl
+├── option_model_CE_ITM.keras
+├── option_model_CE_ATM.keras
+├── option_model_CE_OTM.keras
+├── option_model_PE_ITM.keras
+├── option_model_PE_ATM.keras
+├── option_model_PE_OTM.keras
+├── scalers.pkl            # per-regime StandardScaler dict
 ├── feature_columns.pkl
-├── model_meta.json       # declares target = time_value
-├── training_history.png  # training curves (see model/README.md)
-└── README.md             # explains every file in this folder
+├── model_meta.json        # target = time_value + regime map
+├── test_metrics.json      # per-regime CNN vs LR
+├── training_history.png   # 2×3 per-regime curves (see model/README.md)
+└── README.md              # explains every file in this folder
 ```
 
 ### Step 3 — Set up local environment
@@ -238,7 +246,7 @@ Open your browser at `http://localhost:8501`
 | **Candlestick chart** | Interactive Nifty50 90-day price chart with prediction annotation and strike line |
 | **Payoff diagram** | Premium vs strike curve (B-S vs CNN-LSTM prediction point) |
 | **Reasoning panel** | Explains *why* the model predicted that price — moneyness, value breakdown, Greeks contribution, IV regime, OI signal, model gap analysis |
-| **Feature table** | All 10 inputs with exact values and plain-English role descriptions |
+| **Feature table** | All 8 inputs with exact values and plain-English role descriptions |
 
 ---
 
