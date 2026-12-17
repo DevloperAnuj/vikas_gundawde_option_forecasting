@@ -8,3 +8,4 @@ plotly>=5.14.0
 yfinance>=0.2.28
 scipy>=1.10.0
 py_vollib
+arch>=6.0              # GARCH(1,1) baseline for objective 2 (b)
