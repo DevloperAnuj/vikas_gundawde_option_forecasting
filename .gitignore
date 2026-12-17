@@ -46,4 +46,4 @@ desktop.ini
 #Claude
 .claude/
 # local Colab harness run artifacts
-.colab_local_run/
+.colab_local_run*/
