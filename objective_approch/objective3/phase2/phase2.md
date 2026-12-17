@@ -28,8 +28,8 @@ Input (batch, 10, 8)
 - Implemented/verified the architecture and training loop.
 - Renamed the output to `time_value_out` (objective 1 alignment).
 - Added masked MAPE (near-zero time values no longer blow up the metric).
-- Export: `option_model.keras`, `scaler.pkl`, `feature_columns.pkl`,
-  `model_meta.json`, `training_history.png`.
+- Export: six per-regime `option_model_<REGIME>.keras` (`CE`/`PE` × `ITM`/`ATM`/`OTM`),
+  `scalers.pkl`, `feature_columns.pkl`, `model_meta.json`, `training_history.png`.
 
 ## Files / evidence
 

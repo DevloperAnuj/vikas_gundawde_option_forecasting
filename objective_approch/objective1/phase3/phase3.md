@@ -19,7 +19,7 @@
 ## Files / evidence
 
 - `src/utils.py`, `src/predictor.py`
-- `model/option_model.keras`, `model/scaler.pkl`, `model/feature_columns.pkl`
+- `model/option_model_<REGIME>.keras` (six regimes), `model/scalers.pkl`, `model/feature_columns.pkl`, `model/model_meta.json`
 
 ## Verification
 

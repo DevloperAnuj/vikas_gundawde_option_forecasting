@@ -22,6 +22,7 @@ phase1 (fixed-expiry sequences per strike/expiry)
 
 ## Notes
 
-- Only CE / near-ATM data is used so far; CE+PE and full ITM/ATM/OTM coverage
-  (synopsis §7) is still open.
+- Six per-regime models are shipped (`CE`+`PE` × `ITM`/`ATM`/`OTM`), satisfying
+  synopsis §7. The CNN-LSTM architecture is identical for all six; only the
+  scaler + weights specialise each regime.
 - Full training run happens on Colab T4 GPU.

@@ -9,10 +9,11 @@
 
 ## What we did
 
-- `src/predictor.py` loads `option_model.keras` lazily and runs single-point
-  inference: the 8-feature snapshot is tiled to `SEQ_LEN = 10` time steps.
-- Handles both model kinds via `model_target()` — time-value model (current
-  objective) and the legacy premium model.
+- `src/predictor.py` lazily loads the regime model selected from `model_meta.json`
+  (`option_model_<REGIME>.keras`) and runs single-point inference: the 8-feature
+  snapshot is tiled to `SEQ_LEN = 10` time steps.
+- `model_target()` reports the target kind — the shipped models predict
+  `time_value`; premium is reconstructed as `max(time_value, 0) + intrinsic`.
 - `app.py` consumes the prediction and reconstructs premium when needed.
 
 ## Files / evidence

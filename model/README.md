@@ -72,7 +72,7 @@ separate scaler, not from extra features.
 - `target = "time_value"` → app shows `premium = time_value + intrinsic`.
 - App computes the regime from `(option type, S, K)` using `atm_band`, then picks
   `models[regime]` and the matching scaler.
-- Missing/legacy meta → app falls back to the single `option_model.keras`.
+- Missing meta / unknown regime → a clear error is raised (there is no single-model fallback).
 
 ## Compatibility
 

@@ -34,10 +34,11 @@ option_premium_project/
 ├── requirements.txt           # Python dependencies
 ├── plan.md                    # Step-by-step implementation plan
 │
-├── model/                     # Trained model artifacts (download from Colab)
-│   ├── option_model.keras     # Trained CNN-LSTM model
-│   ├── scaler.pkl             # Fitted StandardScaler
-│   └── feature_columns.pkl   # Feature column order used during training
+├── model/                          # Trained model artifacts (download from Colab)
+│   ├── option_model_<REGIME>.keras # Six CNN-LSTMs: CE/PE × ITM/ATM/OTM
+│   ├── scalers.pkl                 # Per-regime StandardScalers
+│   ├── feature_columns.pkl         # Feature column order used during training
+│   └── model_meta.json             # Target, features, seq_len, regime→model map
 │
 ├── data/
 │   ├── fetch_nifty.py         # Script to download Nifty50 OHLCV data

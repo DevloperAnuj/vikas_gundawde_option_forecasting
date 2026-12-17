@@ -31,4 +31,9 @@ with objective (a)).
 
 - CNN-LSTM: `option_trading_colab_training.ipynb` cells 20–32
 - Inference: `src/predictor.py`
-- Model: `model/option_model.keras`
+- Models: six per-regime `model/option_model_<REGIME>.keras` (`CE`/`PE` × `ITM`/`ATM`/`OTM`),
+  selected via `model/model_meta.json`; per-regime test metrics in `model/test_metrics.json`.
+
+The CNN-LSTM is the same architecture for every regime — only the weights and the
+matching per-regime scaler differ. Verified end-to-end by objective 1's
+[`test_colab_option_training.py`](../objective1/tests/test_colab_option_training.py).
