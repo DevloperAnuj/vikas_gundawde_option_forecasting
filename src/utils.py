@@ -28,7 +28,6 @@ def _load_artifacts():
     if "scalers" not in _cache:
         feature_path = MODEL_DIR / "feature_columns.pkl"
         scalers_path = MODEL_DIR / "scalers.pkl"
-        scaler_path = MODEL_DIR / "scaler.pkl"  # legacy single-regime artifact
 
         if not feature_path.exists():
             raise FileNotFoundError(
@@ -42,16 +41,10 @@ def _load_artifacts():
             warnings.simplefilter("ignore", InconsistentVersionWarning)
             with open(feature_path, "rb") as f:
                 _cache["feature_columns"] = pickle.load(f)
-            if scalers_path.exists():
-                with open(scalers_path, "rb") as f:
-                    _cache["scalers"] = pickle.load(f)  # dict: regime -> scaler
-            elif scaler_path.exists():
-                with open(scaler_path, "rb") as f:
-                    _cache["scalers"] = {"__default__": pickle.load(f)}
-            else:
-                raise FileNotFoundError(
-                    f"Neither scalers.pkl nor scaler.pkl found in {MODEL_DIR}."
-                )
+            if not scalers_path.exists():
+                raise FileNotFoundError(f"scalers.pkl not found in {MODEL_DIR}.")
+            with open(scalers_path, "rb") as f:
+                _cache["scalers"] = pickle.load(f)  # dict: regime -> scaler
 
     return _cache["scalers"], _cache["feature_columns"]
 
@@ -122,18 +115,14 @@ def normalize_input(user_dict: dict, regime: str | None = None) -> np.ndarray:
     ----------
     user_dict : dict
         Keys must cover every column in feature_columns.pkl.
-    regime : str, optional
-        Regime key (e.g. 'CE_ATM') selecting the per-regime scaler. Falls back
-        to the default/only scaler when absent (legacy single-model artifacts).
+    regime : str, required in practice
+        Regime key (e.g. 'CE_ATM') selecting the per-regime scaler from scalers.pkl.
 
     Returns shape (1, n_features).
     """
     scalers, feature_columns = _load_artifacts()
-    if isinstance(scalers, dict):
-        scaler = scalers.get(regime) or scalers.get("__default__")
-        if scaler is None:
-            scaler = next(iter(scalers.values()))
-    else:
-        scaler = scalers
+    scaler = scalers.get(regime)
+    if scaler is None:
+        raise KeyError(f"No scaler for regime {regime!r}; have {sorted(scalers)}.")
     df = pd.DataFrame([user_dict])[feature_columns]
     return scaler.transform(df.values)  # .values → numpy array, matches how scaler was fitted

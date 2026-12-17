@@ -13,7 +13,6 @@ import numpy as np
 
 _ROOT = Path(__file__).resolve().parent.parent
 MODEL_DIR = _ROOT / "model"
-MODEL_PATH = MODEL_DIR / "option_model.keras"   # legacy single model
 META_PATH = MODEL_DIR / "model_meta.json"
 
 # Must match the sequence length used during training (set in Colab notebook).
@@ -30,7 +29,7 @@ def _meta() -> dict:
 
 def model_target() -> str:
     """What the loaded model predicts: 'time_value' (objective (a)) or 'premium'."""
-    return _meta().get("target", "premium")   # ponytail: 'premium' = legacy artifact
+    return _meta().get("target", "time_value")
 
 
 def regimes() -> dict:
@@ -45,9 +44,14 @@ def atm_band() -> float:
 
 def _model_path(regime: str | None):
     mapping = regimes()
-    if regime and regime in mapping:
-        return MODEL_DIR / mapping[regime]
-    return MODEL_PATH   # fallback: legacy single model
+    if not mapping:
+        raise FileNotFoundError(
+            f"model_meta.json with a 'models' map not found in {MODEL_DIR}. "
+            "Download the six regime models + meta from Colab."
+        )
+    if regime not in mapping:
+        raise KeyError(f"Unknown regime {regime!r}; expected one of {sorted(mapping)}.")
+    return MODEL_DIR / mapping[regime]
 
 
 def _load_model(regime: str | None = None):
@@ -76,8 +80,8 @@ def predict_premium(normalized_features: np.ndarray, regime: str | None = None) 
     normalized_features : np.ndarray of shape (1, n_features)
         Output of utils.normalize_input().
     regime : str, optional
-        Regime key (e.g. 'CE_ATM'); selects the matching model. Falls back to
-        the legacy single model when absent.
+        Regime key (e.g. 'CE_ATM'); selects one of the six per-regime models
+        listed in model_meta.json.
 
     Returns
     -------

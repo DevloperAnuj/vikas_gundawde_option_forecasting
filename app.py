@@ -289,8 +289,9 @@ with left_col:
             )
     else:
         st.warning(
-            "**Model not loaded.** Place `option_model.keras`, `scaler.pkl`, "
-            "and `feature_columns.pkl` in the `model/` directory.\n\n"
+            "**Model not loaded.** Place the six `option_model_<REGIME>.keras`, "
+            "`scalers.pkl`, `feature_columns.pkl`, and `model_meta.json` in the "
+            "`model/` directory.\n\n"
             f"Details: {error_msg}"
         )
         # Still show Black-Scholes as fallback

@@ -373,12 +373,12 @@ add_code_block(doc, """\
 add_heading(doc, "6.2 Data Flow Diagram (DFD Level-1)", level=2)
 add_code_block(doc, """\
 User Inputs ──► Normalizer ──► StandardScaler ──► SEQ_LEN Replicator
-(spot, strike,    (utils.py)     (scaler.pkl)        (×10 tile)
+(spot, strike,    (utils.py)     (scalers.pkl)       (×10 tile)
  expiry, IV,                                              │
  r, OI)                                                   ▼
                                               ┌───────────────────┐
 Historical Nifty50 CSV ──────────────────────►│  CNN-LSTM Model   │
-(nifty_hist.csv)                              │ option_model.keras│
+(nifty_hist.csv)                              │option_model_*.keras│
                                               └─────────┬─────────┘
                                                         ▼
                                               Predicted Premium (₹)
