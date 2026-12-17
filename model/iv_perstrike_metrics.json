@@ -15,6 +15,8 @@
   "n_rows": 207919,
   "n_train": 164628,
   "n_test": 43291,
+  "target_mean": 0.10267521300168678,
+  "target_std": 7.557733560251938,
   "epochs_run": 9,
   "test": {
     "rw": {

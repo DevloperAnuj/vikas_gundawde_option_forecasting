@@ -95,6 +95,13 @@ with st.sidebar:
         value=50_000, step=1000,
     )
 
+    iv_mode = st.radio(
+        "Implied Volatility mode",
+        ["Manual (use the slider)", "Auto-forecast (deep model)"],
+        help="Auto-forecast uses the objective-2 per-strike model to predict "
+             "tomorrow's change in IV, then feeds the updated IV to the CNN-LSTM.",
+    )
+
     st.divider()
     auto_greeks = st.checkbox("Auto-compute Greeks from B-S", value=True)
     if not auto_greeks:
@@ -132,6 +139,20 @@ from src.utils import black_scholes_greeks, normalize_input  # noqa: E402
 
 T = tte_days / 365.0
 
+# Objective (b) — Mode B: forecast tomorrow's IV with the per-strike deep model
+# and use the updated IV for the Greeks and the premium CNN-LSTM.
+iv_change_pred: float | None = None
+if iv_mode.startswith("Auto"):
+    try:
+        from src.iv_forecast import predict_iv_change  # noqa: E402
+        iv_change_pred = predict_iv_change(
+            iv=sigma * 100, mon=(K - S) / S, days=tte_days,
+            is_call=(otype_code == "c"),
+        )
+        sigma = max(sigma + iv_change_pred / 100.0, 0.005)  # downstream uses forecast IV
+    except Exception as exc:  # noqa: BLE001
+        st.sidebar.warning(f"IV forecast unavailable: {exc}")
+
 if auto_greeks:
     greeks = black_scholes_greeks(S, K, T, r, sigma, otype_code)
     delta = greeks["delta"]
@@ -149,6 +170,13 @@ col1.metric("Delta (Δ)", f"{delta:.4f}")
 col2.metric("Gamma (Γ)", f"{gamma:.5f}")
 col3.metric("Theta (Θ) /day", f"{theta:.4f}")
 col4.metric("Vega (ν) /1% IV", f"{vega:.4f}")
+
+if iv_change_pred is not None:
+    st.info(
+        f"**Objective-2 IV forecast (Mode B):** predicted next-day change "
+        f"**{iv_change_pred:+.2f} pp** → IV **{sigma * 100:.2f}%** "
+        f"is fed to the CNN-LSTM (and the Greeks above)."
+    )
 
 st.divider()
 
