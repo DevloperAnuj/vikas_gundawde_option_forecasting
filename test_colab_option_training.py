@@ -18,15 +18,25 @@ from colab_harness import run_notebook
 ROOT = Path(__file__).resolve().parent
 NB = ROOT / "option_trading_colab_training.ipynb"
 WORKDIR = ROOT / ".colab_local_run"
+REAL_PARQUET = ROOT / "data" / "nifty_options_real.parquet"
 
 
 def main() -> int:
     if WORKDIR.exists():
         shutil.rmtree(WORKDIR)
 
+    # Exercise the real-data path if the bhavcopy dataset is present.
+    WORKDIR.mkdir(parents=True, exist_ok=True)
+    if REAL_PARQUET.exists():
+        shutil.copy(REAL_PARQUET, WORKDIR / "nifty_options_real.parquet")
+
     ns = run_notebook(NB, workdir=WORKDIR, replace=[("epochs=200", "epochs=2")])
 
-    # 1. time-value target (objective (a))
+    # 1. data source + time-value target (objective (a))
+    if REAL_PARQUET.exists():
+        assert ns.get("DATA_SOURCE") == "real", ns.get("DATA_SOURCE")
+
+    # 2. time-value target (objective (a))
     assert ns["TARGET_COL"] == "time_value", ns["TARGET_COL"]
     assert "time_value" not in ns["FEATURE_COLS"]  # target is not an input feature
 
