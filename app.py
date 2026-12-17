@@ -113,19 +113,41 @@ with st.sidebar:
 
     st.divider()
     with st.expander("Model Performance (test set)", expanded=False):
-        st.markdown(
-            """
-            | Metric | Value |
-            |--------|-------|
-            | MSE    | *from Colab* |
-            | MAE    | *from Colab* |
-            | MAPE   | *from Colab* |
-            | R²     | *from Colab* |
+        import json as _json
+        from pathlib import Path as _Path
+        _mdir = _Path(__file__).resolve().parent / "model"
 
-            Update these after running the Colab training notebook.
-            """,
-            unsafe_allow_html=False,
-        )
+        _tm_file = _mdir / "test_metrics.json"
+        if _tm_file.exists():
+            _tm = _json.loads(_tm_file.read_text())
+            st.caption("CNN-LSTM vs Linear Regression — per moneyness regime (objective d)")
+            _tbl = "| Regime | CNN R² | LR R² | CNN MSE | LR MSE | MAE | MAPE |\n"
+            _tbl += "|---|---|---|---|---|---|---|\n"
+            for _r, _m in _tm.items():
+                _tbl += (f"| {_r} | {_m['r2']:.3f} | {_m['r2_lr']:.3f} | "
+                         f"{_m['mse']:,.0f} | {_m['mse_lr']:,.0f} | "
+                         f"{_m['mae']:.1f} | {_m['mape']:.1f}% |\n")
+            st.markdown(_tbl)
+        else:
+            st.caption("test_metrics.json not found in model/.")
+
+        _gm_file = _mdir / "garch_metrics.json"
+        _pm_file = _mdir / "iv_perstrike_metrics.json"
+        if _gm_file.exists() and _pm_file.exists():
+            _gm = _json.loads(_gm_file.read_text())
+            _pm = _json.loads(_pm_file.read_text())
+            st.caption("Volatility models (objective b) — per-strike IV change vs baselines")
+            st.markdown(
+                "| Model | R² | RMSE |\n|---|---|---|\n"
+                f"| Random walk | {_pm['test']['rw']['r2']:.3f} | {_pm['test']['rw']['rmse']:.2f} |\n"
+                f"| Ridge | {_pm['test']['ridge']['r2']:.3f} | {_pm['test']['ridge']['rmse']:.2f} |\n"
+                f"| **Deep MLP** | **{_pm['test']['mlp']['r2']:.3f}** | **{_pm['test']['mlp']['rmse']:.2f}** |\n"
+            )
+            st.caption(
+                f"Daily ATM IV change: GARCH MAE {_gm['iv_change']['garch_raw']['mae']:.2f} pp "
+                f"vs random-walk {_gm['iv_change']['rw']['mae']:.2f} pp."
+            )
+
         st.caption(
             "**Features used:** Delta, Gamma, Theta, Vega, "
             "Time-to-Expiry (years), Implied Volatility, "
