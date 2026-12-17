@@ -293,13 +293,60 @@ py_vollib               # Options Greeks (Colab training)
 
 ## Limitations & Future Work
 
-| Limitation | Possible Improvement |
-|------------|---------------------|
-| Model trained on synthetic or single-day live data | Collect 1–2 years of historical EOD options chain data |
-| Single option type (CE only) | Train separate models for CE and PE, or use optionType as a categorical feature |
-| Single-point inference (input repeated across SEQ_LEN) | Build a live data feed to supply real 10-day sequences |
-| No bid-ask spread modelling | Use mid-price (bid+ask)/2 as target instead of lastPrice |
-| Static risk-free rate | Use daily RBI repo rate as a time-varying feature |
+> Earlier versions of this section listed *"trained on synthetic / single-day data"* and
+> *"CE-only scope"* as limitations — both are **resolved** (real ~2-year NSE bhavcopy;
+> six CE/PE × ITM/ATM/OTM models). The items below describe the **current** system.
+
+### Limitations
+
+**Data**
+- Options-chain history is ~2 years of NSE bhavcopy (817,667 rows) for a **single
+  underlying** (NIFTY index options); no Bank Nifty / FinNifty / stock options,
+  and no intraday or tick data.
+- NSE publishes neither IV nor Greeks — both are **derived by Black-Scholes
+  inversion**, so illiquid/stale quotes degrade them; the CE/PE agreement filter
+  (`|ΔIV| ≤ 3pp`) bridged only **119 of 494** trading days.
+- The bhavcopy has **no bid/ask**, so spread and mid-price effects are unmodelled
+  (`lastPrice`/settle is used).
+- **EOD only** — intraday IV crush and session dynamics are not modelled.
+
+**Model**
+- Predicts **time value** (`premium − intrinsic`), not the full premium; objective
+  (c)'s *"change in option price"* is met through this surrogate.
+- **Single-point inference** tiles the 8-feature snapshot across `SEQ_LEN = 10`
+  (no live rolling window), so temporal capacity is under-used at inference.
+- **Daily ATM IV change is essentially unpredictable** (LSTM ≈ random walk; reported
+  as an honest null result). Only the forward 5-day change and the per-strike
+  cross-section show weak signal (deep MLP **R² ≈ 0.21**).
+- **ATM MAPE is inflated** (time value → 0); MSE / R² are the meaningful metrics there.
+- **Static risk-free rate** (`r = 0.065`) and no dividend yield.
+- Scaler artifacts are tied to `scikit-learn==1.6.1` — a mismatched version silently
+  corrupts predictions.
+
+**Evaluation & deployment**
+- A **single time-ordered split**, not walk-forward / rolling-origin; no statistical
+  significance tests on the metric deltas.
+- Baselines limited to linear regression, Black-Scholes, GARCH, random walk, AR(1)
+  and ridge — no tree/boosting or Transformer baselines yet.
+- **Not a trading system**: no execution layer, transaction costs, liquidity, or
+  realised-P&L backtest.
+- Streamlit is a single-user local demo; training is manual (Colab), no CI/CD.
+- `.pkl` artifacts (pickle) are unsafe to load from untrusted sources.
+
+### Future work
+
+| # | Improvement | Addresses |
+|---|-------------|-----------|
+| 1 | 3–5 years of chain history; add Bank Nifty, FinNifty, stock options | data depth, single underlying |
+| 2 | Intraday / tick feed → genuine 10-step sequences at inference | EOD granularity, tiled inference |
+| 3 | Time-varying RBI repo rate + NIFTY dividend yield | static `r`, no dividend |
+| 4 | Bid-ask / mid-price and spread features | spread unmodelled |
+| 5 | Full-premium / log-return target; multi-task head (price + IV + Greeks) | surrogate target |
+| 6 | Volatility: EGARCH/GJR, HMM regime-switching, Heston, IV surface (SVI/SSVI) | weak IV signal |
+| 7 | Walk-forward evaluation + hyper-parameter search + ensembling | single-split eval |
+| 8 | Tree/boosting baselines (XGBoost/LightGBM) + a Transformer encoder | limited baselines |
+| 9 | Uncertainty quantification (MDN / quantile / conformal) | point estimates only |
+| 10 | Live NSE feed + portfolio P&L simulator (with costs); ONNX export; auto-retrain with drift detection | deployment |
 
 ---
 

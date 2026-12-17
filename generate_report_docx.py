@@ -294,7 +294,7 @@ add_para(doc, "All objectives follow the SMART convention — Specific, Measurab
 add_table(doc,
     ["#", "Objective", "Measurable Target", "Business/Technical Outcome"],
     [
-        ["O1", "Build a CNN-LSTM model that prices Nifty50 CE options with error strictly lower than Black-Scholes on the test set.",
+        ["O1", "Build a CNN-LSTM model that prices Nifty50 index options (CE and PE) with error strictly lower than Black-Scholes on the test set.",
          "Test MAPE ≤ 7.5% and R² ≥ 0.90 on 15% held-out data.",
          "Demonstrates learned-pricing superiority over the industry baseline."],
         ["O2", "Deliver a reproducible training pipeline that runs end-to-end in Google Colab on a free T4 GPU.",
@@ -306,8 +306,8 @@ add_table(doc,
         ["O4", "Embed a reasoning panel explaining each prediction in plain English (moneyness, Greeks, IV, OI).",
          "Every prediction displays ≥ 5 reasoning bullets.",
          "Trust, education, explainability compliance."],
-        ["O5", "Validate on real 6-month NSE Nifty50 EOD options data — not synthetic.",
-         "≥ 50,000 filtered training rows; CE-only, ATM ±500.",
+        ["O5", "Validate on real ~2-year NSE Nifty50 EOD options data — not synthetic.",
+         "817,667 real chain rows; six CE/PE × ITM/ATM/OTM regime models.",
          "Ensures results reflect real market microstructure."],
     ])
 
@@ -637,10 +637,10 @@ add_heading(doc, "8.1 Year 1 — Data and Model Depth", level=2)
 add_table(doc,
     ["Enhancement", "Detail", "Expected Gain"],
     [
-        ["Extend dataset to 2 years EOD + 6 months intraday", "NSE bhavcopy + tick data via brokers", "Multiple IV regimes captured"],
-        ["Add PE options with optionType as categorical feature", "Single unified model for CE + PE", "One artifact serves full chain"],
+        ["Extend to 3–5 years + more underlyings (Bank Nifty, FinNifty, stock options)", "NSE bhavcopy + paid history", "Wider regime / underlying coverage"],
+        ["Add intraday / tick data", "Broker feed", "Genuine sequences; intraday IV dynamics"],
         ["Replace lastPrice with (bid + ask) / 2", "Eliminates stale-last-trade noise", "15–25% cleaner supervision"],
-        ["Incorporate daily RBI repo rate", "Via RBI data API", "Removes constant-r assumption"],
+        ["Incorporate daily RBI repo rate + NIFTY dividend yield", "Via RBI data API", "Removes constant-r assumption"],
     ])
 
 add_heading(doc, "8.2 Year 2 — Architecture and Inference", level=2)
@@ -677,22 +677,31 @@ doc.add_page_break()
 add_heading(doc, "9. Limitations", level=1)
 
 add_heading(doc, "9.1 Data Limitations", level=2)
-add_bullet(doc, "Historical depth — fetch pipeline pulls 6 months of Nifty50 OHLCV; full chain history across 2+ years requires paid sources (Kite Connect historical, TrueData, GDFL).")
+add_bullet(doc, "Historical depth — the options chain covers ~2 years of NSE bhavcopy (817,667 rows) plus 5 years of Nifty50 OHLCV; 3–5 years across more underlyings needs paid sources (Kite Connect historical, TrueData, GDFL).")
+add_bullet(doc, "Single underlying — NIFTY index options only; no Bank Nifty, FinNifty, or stock options.")
+add_bullet(doc, "Derived IV/Greeks — NSE publishes neither, so both come from Black-Scholes inversion and are sensitive to illiquid / stale quotes; the CE/PE agreement filter (|dIV| <= 3pp) bridged only 119 of 494 trading days.")
+add_bullet(doc, "No bid-ask — the bhavcopy carries no bid/ask, so spread and mid-price effects are unmodelled.")
 add_bullet(doc, "EOD granularity — intraday dynamics (IV crush within session) are not modelled.")
 add_bullet(doc, "Single venue — NSE only; no cross-exchange arbitrage or BSE parity check.")
-add_bullet(doc, "CE-only scope — put options excluded; model does not generalise to PE without retraining.")
 
 add_heading(doc, "9.2 Model Limitations", level=2)
+add_bullet(doc, "Time-value target — the model predicts premium minus intrinsic, not the full premium; objective (c)'s \"change in option price\" is served through this surrogate.")
 add_bullet(doc, "Replicated sequence at inference — Streamlit app tiles the single-point input across SEQ_LEN = 10 because no live 10-day rolling feed is wired in. Temporal capacity is under-utilised at inference.")
-add_bullet(doc, "Static risk-free rate — single r per session; does not update with RBI policy actions intraday.")
+add_bullet(doc, "Weak IV predictability — daily ATM IV change is essentially a random walk (LSTM ~= random walk; honest null result), and per-strike IV change is only weakly predictable (deep MLP R^2 ~= 0.21).")
+add_bullet(doc, "Static risk-free rate — single r per session with no dividend yield; does not update with RBI policy actions intraday.")
 add_bullet(doc, "No bid-ask spread output — single-point premium; spread-aware pricing requires separate modelling.")
+add_bullet(doc, "Artifact version lock — scalers.pkl is tied to scikit-learn 1.6.1; a mismatched version silently corrupts predictions.")
 add_bullet(doc, "Extrapolation risk — strikes or IV outside the training distribution will produce unreliable outputs.")
 
 add_heading(doc, "9.3 Operational Limitations", level=2)
 add_bullet(doc, "Colab dependency for training — retraining requires a Google account and free T4 GPU quota.")
 add_bullet(doc, "No CI/CD pipeline — model promotion is manual (download → place in model/).")
 add_bullet(doc, "Single-user local deployment — streamlit run app.py; no multi-tenant hosting, auth, rate limiting.")
-add_bullet(doc, "Artifact trust — scaler.pkl and feature_columns.pkl use pickle, which is unsafe from untrusted sources.")
+add_bullet(doc, "Artifact trust — scalers.pkl and feature_columns.pkl use pickle, which is unsafe from untrusted sources.")
+
+add_heading(doc, "9.5 Evaluation Limitations", level=2)
+add_bullet(doc, "Single time-ordered split, not walk-forward / rolling-origin validation; no statistical significance tests on the metric deltas.")
+add_bullet(doc, "Baselines limited to linear regression, Black-Scholes, GARCH, random walk, AR(1) and ridge — no tree/boosting or Transformer baselines yet.")
 
 add_heading(doc, "9.4 Market and Regulatory Limitations", level=2)
 add_bullet(doc, "Not a trading system — the output is a pricing estimate, not a buy/sell signal. No execution layer, stop-loss, or broker integration.")
@@ -706,7 +715,7 @@ add_heading(doc, "10. Conclusion", level=1)
 
 add_heading(doc, "10.1 Real-World Impact", level=2)
 add_para(doc, (
-    "This project delivers a runnable, end-to-end learned pricing engine for Nifty50 CE options — "
+    "This project delivers a runnable, end-to-end learned pricing engine for Nifty50 CE and PE index options — "
     "covering data acquisition, feature engineering, CNN-LSTM training, inference, visualisation, "
     "and natural-language reasoning. It is designed to run on free infrastructure (Colab + local "
     "Streamlit) and is reproducible from a single notebook plus four source files."
