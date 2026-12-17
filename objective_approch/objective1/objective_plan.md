@@ -27,6 +27,7 @@ phase1 (data + Greeks)
 
 - **Coverage:** CE + near-ATM only; PE and full ITM/ATM/OTM handling still to do
   (synopsis §7).
-- **Greeks source:** computed via Black-Scholes; NSE exposes neither Greeks nor IV.
-- **Model quality:** early stopping fired around epoch 18 with a mild overfitting
-  pattern (see `model/README.md`); more data / better tuning may tighten errors.
+- **Greeks source:** computed via Black-Scholes; NSE exposes neither Greeks nor IV
+  (IV recovered by inversion).
+- **Model quality:** retrained on the real 2-year bhavcopy dataset — validation now
+  tracks training (no overfitting), early stop ~epoch 31 (see `model/README.md`).

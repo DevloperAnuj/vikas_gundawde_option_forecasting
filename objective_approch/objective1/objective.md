@@ -8,7 +8,7 @@
 |---|---|
 | **Objective** | (a) — 1 of 4 |
 | **Domain** | Deep learning · option pricing |
-| **Status** | Implemented — trained on `time_value`, artifacts in `model/` |
+| **Status** | Implemented on real NSE bhavcopy data — artifacts in `model/` |
 
 ## What it means
 

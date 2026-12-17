@@ -1,7 +1,8 @@
 # `model/` — Trained model artifacts
 
 Everything here is produced by [`../option_trading_colab_training.ipynb`](../option_trading_colab_training.ipynb)
-running on Google Colab (T4 GPU) over the 2-year synthetic option time series.
+running on Google Colab (T4 GPU) over the **real 2-year NSE F&O bhavcopy dataset**
+(`data/nifty_options_real.parquet`, 817,667 rows, 2024-12 → 2026-12).
 
 For **Objective 1 (a)** the network learns to approximate **time value**
 (`premium − intrinsic`), not the raw premium. The dashboard rebuilds the
@@ -57,25 +58,31 @@ notebook after training. The x-axis of both panels is the training **epoch**.
  └───────────────────────────┴───────────────────────────┘
 ```
 
-**How to read it:**
+**How to read it (current real-data run):**
 
-- **Left — MSE Loss.** Mean-squared error, which penalises large misses. The
-  train curve (blue) plunges from ~16 000 at epoch 0 to ~4 000 after the first
-  epoch, then decays gently to ~2 000. The validation curve (red) starts ~3 200,
-  dips to its minimum (~2 300) around epoch 2–3, then creeps back up to ~3 700.
-- **Right — MAE.** Mean absolute error in rupees. Train MAE falls from ~90 ₹ to
-  ~32 ₹; validation MAE bottoms around ~38 ₹ (epoch ~2–3) and later rises to ~47 ₹.
-- **Interpretation.** Training error keeps falling while validation error stops
-  improving and then worsens — the classic **overfitting** signature. The
-  `EarlyStopping(patience=15, restore_best_weights=True)` callback therefore keeps
-  the weights from the *best validation epoch* (the low red point), not the final
-  epoch. The horizontal span (epochs 0–18) shows where early stopping fired.
+- **Left — MSE Loss.** Mean-squared error (penalises large misses). The train
+  curve (blue) plunges from ~2.2e6 at epoch 0 to ~5e4 by epoch 2, then stays
+  flat. The validation curve (red) starts ~2.5e5 and settles at ~5e4.
+- **Right — MAE.** Mean absolute error in rupees. Train MAE falls from ~500 ₹ to
+  ~105 ₹ within two epochs, then eases to ~70 ₹. Validation MAE drops from
+  ~175 ₹ to ~65 ₹ and tracks the train curve closely.
+- **Interpretation.** Train and validation curves stay close after the first two
+  epochs — **good generalisation, no overfitting**. `EarlyStopping(patience=15,
+  restore_best_weights=True)` fired around epoch 31 and kept the best-validation
+  weights. Because validation is a held-out slice of the *real* option history,
+  the curves are noisier than a synthetic run but they overlap rather than
+  diverge.
 - **The vertical gap** between a blue and its red curve is the **generalisation
-  gap**; a widening gap = the model memorising rather than generalising.
+  gap**; here it is small, which is healthy.
+
+> Earlier synthetic-data runs showed the train curve falling while validation
+> rose (overfitting). Moving to real NSE bhavcopy data removed that pattern.
 
 ## Reproduce
 
-1. Run `option_trading_colab_training.ipynb` on Colab with a T4 GPU.
-2. The final cell downloads `option_model.keras`, `scaler.pkl`,
+1. Upload `data/nifty_options_real.parquet` next to the notebook on Colab
+   (Files sidebar → upload). Without it the notebook falls back to synthetic data.
+2. Run `option_trading_colab_training.ipynb` on Colab with a T4 GPU.
+3. The final cell downloads `option_model.keras`, `scaler.pkl`,
    `feature_columns.pkl`, `model_meta.json`, `training_history.png`.
-3. Drop the four model files here (this folder).
+4. Drop the four model files here (this folder).
