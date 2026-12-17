@@ -1,1 +1,31 @@
-{"target": "time_value", "features": ["delta", "gamma", "theta", "vega", "time_to_expiry_years", "impliedVolatility", "openInterest", "underlying_close"], "seq_len": 10}
+{
+ "target": "time_value",
+ "features": [
+  "delta",
+  "gamma",
+  "theta",
+  "vega",
+  "time_to_expiry_years",
+  "impliedVolatility",
+  "openInterest",
+  "underlying_close"
+ ],
+ "seq_len": 10,
+ "atm_band": 0.01,
+ "regimes": [
+  "CE_ITM",
+  "CE_ATM",
+  "CE_OTM",
+  "PE_ITM",
+  "PE_ATM",
+  "PE_OTM"
+ ],
+ "models": {
+  "CE_ITM": "option_model_CE_ITM.keras",
+  "CE_ATM": "option_model_CE_ATM.keras",
+  "CE_OTM": "option_model_CE_OTM.keras",
+  "PE_ITM": "option_model_PE_ITM.keras",
+  "PE_ATM": "option_model_PE_ATM.keras",
+  "PE_OTM": "option_model_PE_OTM.keras"
+ }
+}
