@@ -61,7 +61,7 @@ objective is broken into phases, and every phase has a `phaseN.md` write-up
 | Objective | Phases |
 |-----------|--------|
 | **(a)** Greeks as input to find approximate **time value** | [phase1](objective_approch/objective1/phase1/phase1.md) · [phase2](objective_approch/objective1/phase2/phase2.md) · [phase3](objective_approch/objective1/phase3/phase3.md) · [phase4](objective_approch/objective1/phase4/phase4.md) |
-| **(b)** Calculate **change in implied volatility** | [phase1](objective_approch/objective2/phase1/phase1.md) · [phase2](objective_approch/objective2/phase2/phase2.md) · [phase3](objective_approch/objective2/phase3/phase3.md) |
+| **(b)** Calculate **change in implied volatility** | [phase1](objective_approch/objective2/phase1/phase1.md) · [phase2](objective_approch/objective2/phase2/phase2.md) · [phase2b](objective_approch/objective2/phase2b/phase2b.md) · [phase3](objective_approch/objective2/phase3/phase3.md) |
 | **(c)** **CNN-LSTM** to approximate option price | [phase1](objective_approch/objective3/phase1/phase1.md) · [phase2](objective_approch/objective3/phase2/phase2.md) · [phase3](objective_approch/objective3/phase3/phase3.md) |
 | **(d)** **Compare** with existing models | [phase1](objective_approch/objective4/phase1/phase1.md) · [phase2](objective_approch/objective4/phase2/phase2.md) · [phase3](objective_approch/objective4/phase3/phase3.md) |
 
@@ -241,6 +241,7 @@ Open your browser at `http://localhost:8501`
 | Section | Description |
 |---------|-------------|
 | **Sidebar** | Input current market conditions: spot price, strike, expiry, IV, risk-free rate, open interest |
+| **IV mode (Objective b)** | Manual IV, or **auto-forecast**: the per-strike deep model predicts tomorrow's IV change and feeds the updated IV to the model |
 | **Greeks panel** | Auto-computed Delta, Gamma, Theta, Vega from Black-Scholes |
 | **Prediction box** | CNN-LSTM predicted premium in INR with B-S comparison |
 | **Candlestick chart** | Interactive Nifty50 90-day price chart with prediction annotation and strike line |

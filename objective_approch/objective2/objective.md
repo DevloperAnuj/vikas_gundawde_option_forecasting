@@ -8,7 +8,7 @@
 |---|---|
 | **Objective** | (b) — 2 of 4 |
 | **Domain** | Deep learning · volatility forecasting |
-| **Status** | In progress — phases 1, 2 (daily LSTM, null) & 2b (per-strike, R²≈0.21) done; dashboard integration pending |
+| **Status** | Done — GARCH baseline, daily LSTM (null), per-strike MLP (R²≈0.21) and dashboard Mode B; premium MAPE −5.7pp |
 
 ## What it means
 

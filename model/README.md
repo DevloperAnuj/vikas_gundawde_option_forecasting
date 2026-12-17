@@ -37,6 +37,7 @@ on Google Colab (T4 GPU), trained on the **real 2-year NSE F&O bhavcopy dataset*
 | `iv_perstrike_scaler.pkl` | Feature scaler for the per-strike model | objective (b) |
 | `iv_perstrike_metrics.json` | Phase-2b time-based metrics: MLP vs RW / ridge | objective (b) |
 | `iv_perstrike_plot.png` | Per-strike MLP training + predicted-vs-actual fit | report / objective (b) |
+| `iv_premium_verification.json` | Phase-3 end-to-end premium MAPE with vs without the IV forecast | objective (b) |
 | `training_history.png` | 2×3 grid of per-regime training curves — see below | report / top-level README |
 | `.gitkeep` | Keeps the otherwise-empty folder tracked by git. | — |
 
