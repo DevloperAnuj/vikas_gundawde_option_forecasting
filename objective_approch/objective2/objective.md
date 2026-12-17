@@ -8,7 +8,7 @@
 |---|---|
 | **Objective** | (b) — 2 of 4 |
 | **Domain** | Deep learning · volatility forecasting |
-| **Status** | Not implemented — planned |
+| **Status** | Scoping complete — data grounded in the real parquet; ready to implement |
 
 ## What it means
 
@@ -31,4 +31,10 @@ premium / time-value CNN-LSTM.
 ## Current state
 
 IV is presently only a dashboard input slider plus a regime label. Design notes
-already exist in [`docs/objective_b_implementation.md`](../../docs/objective_b_implementation.md).
+live in [`docs/objective_b_implementation.md`](../../docs/objective_b_implementation.md);
+the data reality and decisions are fixed in [phase0](phase0/phase0.md).
+
+**Key data finding:** the real bhavcopy has **no IV column**, so IV must be
+**derived by inversion** (as in objective 1). A daily constant-maturity ATM IV
+series (494 days) and ~590k per-contract consecutive transitions are available to
+build the change target from.
