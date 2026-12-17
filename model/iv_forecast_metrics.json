@@ -1,0 +1,60 @@
+{
+  "phase": "objective2-phase2-lstm",
+  "features": [
+    "log_return",
+    "daily_range",
+    "abs_return",
+    "ret_vol_5d",
+    "ret_vol_21d",
+    "iv_atm",
+    "iv_dev",
+    "dIV_past",
+    "oi_change",
+    "pcr"
+  ],
+  "seq_len": 20,
+  "n_days": 474,
+  "n_train": 311,
+  "n_val": 71,
+  "n_test": 72,
+  "epochs_run": 22,
+  "test_start": "2026-09-01",
+  "test_end": "2026-12-16",
+  "test": {
+    "lstm": {
+      "n": 72,
+      "mae": 0.662997549152351,
+      "rmse": 0.9016201658748431,
+      "direction_hit": 0.4861111111111111,
+      "direction_n": 72
+    },
+    "rw": {
+      "n": 72,
+      "mae": 0.6560206458024267,
+      "rmse": 0.8962652307049709,
+      "direction_hit": NaN,
+      "direction_n": 0
+    },
+    "ar1": {
+      "n": 72,
+      "mae": 0.6590548995542361,
+      "rmse": 0.8896985661096369,
+      "direction_hit": 0.4305555555555556,
+      "direction_n": 72
+    },
+    "garch": {
+      "n": 72,
+      "mae": 2.225192785894961,
+      "rmse": 2.8066831565019057,
+      "direction_hit": 0.5833333333333334,
+      "direction_n": 72
+    },
+    "garch_cal": {
+      "n": 72,
+      "mae": 2.2454232153949656,
+      "rmse": 2.843578006943961,
+      "direction_hit": 0.5972222222222222,
+      "direction_n": 72
+    }
+  }
+}

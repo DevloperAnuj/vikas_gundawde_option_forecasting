@@ -10,7 +10,7 @@ Plan reference: [`plan.md`](../../plan.md) → Phase 6 (6A / 6B / 6C), renumbere
 |-------|-------|----------|--------|
 | [phase0](phase0/phase0.md) | Scope & data reality (IV series, targets, decisions) | P6 | Done |
 | [phase1](phase1/phase1.md) | GARCH volatility baseline | P6A | Done |
-| [phase2](phase2/phase2.md) | LSTM IV-change model | P6B | Planned |
+| [phase2](phase2/phase2.md) | LSTM IV-change model | P6B | Done (null result) |
 | [phase3](phase3/phase3.md) | Integrated IV → premium pipeline | P6C | Planned |
 
 ## Order / dependencies

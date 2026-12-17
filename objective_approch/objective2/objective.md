@@ -8,7 +8,7 @@
 |---|---|
 | **Objective** | (b) — 2 of 4 |
 | **Domain** | Deep learning · volatility forecasting |
-| **Status** | In progress — phase 1 (GARCH baseline) done; phases 2–3 pending |
+| **Status** | In progress — phases 1–2 done (daily LSTM); per-strike target + integration pending |
 
 ## What it means
 

@@ -32,7 +32,7 @@ def main() -> int:
             raise FileNotFoundError(src)
         shutil.copy(src, WORKDIR / src.name)
 
-    ns = run_notebook(NB, workdir=WORKDIR)
+    ns = run_notebook(NB, workdir=WORKDIR, replace=[("epochs=200", "epochs=2")])
 
     # 1. constant-maturity ATM IV series built by inversion
     iv = ns["iv"]
@@ -47,7 +47,9 @@ def main() -> int:
     assert ev["garch_ann_vol"].between(0, 200).all()
 
     # 3. artifacts written
-    for fname in ["iv_series_atm.csv", "garch_metrics.json", "volatility_history.png"]:
+    for fname in ["iv_series_atm.csv", "garch_metrics.json", "volatility_history.png",
+                  "iv_forecast_model.keras", "iv_scaler.pkl",
+                  "iv_forecast_metrics.json", "iv_training_history.png"]:
         f = WORKDIR / fname
         assert f.exists() and f.stat().st_size > 0, f"missing/empty artifact: {fname}"
 
@@ -61,9 +63,20 @@ def main() -> int:
     print(f"[test] IV days={len(iv)}  eval days={len(ev)}  "
           f"alpha={ns['alpha']:.3f} beta={ns['beta']:.3f}")
     for k, v in m["iv_change"].items():
-        print(f"[test]   IV-change {k:18s} MAE={v['mae']:.3f} "
+        print(f"[test]   P1 IV-change {k:18s} MAE={v['mae']:.3f} "
               f"RMSE={v['rmse']:.3f} hit={v['direction_hit']:.2f}")
     print(f"[test]   corr(IV, GARCH vol)={m['vol_level']['corr_iv_vs_garch']:.3f}")
+
+    # 4. phase-2 LSTM IV-change model + same-window comparison
+    pm = json.loads((WORKDIR / "iv_forecast_metrics.json").read_text())
+    assert pm["phase"] == "objective2-phase2-lstm", pm["phase"]
+    assert pm["n_test"] > 10, pm["n_test"]
+    for key in ("lstm", "rw", "ar1", "garch"):
+        assert np.isfinite(pm["test"][key]["rmse"]), (key, pm["test"][key])
+    print("\n[test] phase 2 — LSTM on the held-out window:")
+    for k, v in pm["test"].items():
+        print(f"[test]   {k:10s} MAE={v['mae']:.3f} RMSE={v['rmse']:.3f} "
+              f"hit={v['direction_hit']:.2f}")
     return 0
 
 

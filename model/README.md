@@ -29,6 +29,10 @@ on Google Colab (T4 GPU), trained on the **real 2-year NSE F&O bhavcopy dataset*
 | `test_metrics.json` | Per-regime test metrics: CNN-LSTM vs Linear Regression (MSE/MAE/R²/MAPE) | dashboard / objective (d) |
 | `garch_metrics.json` | Objective 2 (b) phase-1 **GARCH(1,1)** baseline on the ATM IV series | `src/iv_forecast.py` / objective (b) |
 | `volatility_history.png` | ATM IV vs GARCH annualised vol vs 21d realised vol (objective 2, phase 1) | report / objective (b) |
+| `iv_forecast_model.keras` | Objective 2 (b) phase-2 **LSTM IV-change** forecaster | `src/iv_forecast.py` (phase 3) |
+| `iv_scaler.pkl` | Feature scaler for the IV-change model | `src/iv_forecast.py` (phase 3) |
+| `iv_forecast_metrics.json` | Phase-2 held-out metrics: LSTM vs RW / AR(1) / GARCH | objective (b) |
+| `iv_training_history.png` | LSTM IV-change training curves + held-out test fit | report / objective (b) |
 | `training_history.png` | 2×3 grid of per-regime training curves — see below | report / top-level README |
 | `.gitkeep` | Keeps the otherwise-empty folder tracked by git. | — |
 
