@@ -27,6 +27,8 @@ on Google Colab (T4 GPU), trained on the **real 2-year NSE F&O bhavcopy dataset*
 | `feature_columns.pkl` | Ordered list of the 8 feature names (same for all regimes) | `src/utils.py` |
 | `model_meta.json` | `{target, features, seq_len, atm_band, regimes, models}` — declares the target and the regime→file map | `src/predictor.py::_meta()` |
 | `test_metrics.json` | Per-regime test metrics: CNN-LSTM vs Linear Regression (MSE/MAE/R²/MAPE) | dashboard / objective (d) |
+| `garch_metrics.json` | Objective 2 (b) phase-1 **GARCH(1,1)** baseline on the ATM IV series | `src/iv_forecast.py` / objective (b) |
+| `volatility_history.png` | ATM IV vs GARCH annualised vol vs 21d realised vol (objective 2, phase 1) | report / objective (b) |
 | `training_history.png` | 2×3 grid of per-regime training curves — see below | report / top-level README |
 | `.gitkeep` | Keeps the otherwise-empty folder tracked by git. | — |
 

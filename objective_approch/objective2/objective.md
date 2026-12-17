@@ -8,7 +8,7 @@
 |---|---|
 | **Objective** | (b) — 2 of 4 |
 | **Domain** | Deep learning · volatility forecasting |
-| **Status** | Scoping complete — data grounded in the real parquet; ready to implement |
+| **Status** | In progress — phase 1 (GARCH baseline) done; phases 2–3 pending |
 
 ## What it means
 

@@ -9,14 +9,14 @@ Plan reference: [`plan.md`](../../plan.md) → Phase 6 (6A / 6B / 6C), renumbere
 | Phase | Focus | Plan ref | Status |
 |-------|-------|----------|--------|
 | [phase0](phase0/phase0.md) | Scope & data reality (IV series, targets, decisions) | P6 | Done |
-| [phase1](phase1/phase1.md) | GARCH volatility baseline | P6A | Planned |
+| [phase1](phase1/phase1.md) | GARCH volatility baseline | P6A | Done |
 | [phase2](phase2/phase2.md) | LSTM IV-change model | P6B | Planned |
 | [phase3](phase3/phase3.md) | Integrated IV → premium pipeline | P6C | Planned |
 
 ## Order / dependencies
 
 ```
-phase1 (GARCH baseline, 3y returns)
+phase1 (GARCH baseline, 5y returns)
    └── phase2 (LSTM predicts IV change %, compare vs GARCH)
           └── phase3 (src/iv_forecast.py + dashboard Mode B)
                  └── feeds objective 1 & 3 premium model
