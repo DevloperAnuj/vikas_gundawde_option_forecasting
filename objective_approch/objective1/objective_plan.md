@@ -13,10 +13,8 @@ for this objective.
 | [phase2](phase2/phase2.md) | Time-value target & retrain | P2 | Done |
 | [phase3](phase3/phase3.md) | Local inference engine | P4 | Done |
 | [phase4](phase4/phase4.md) | Dashboard: Greeks & time-value display | P5 | Done |
-| [phase5](phase5/phase5.md) | Separate CE/PE × ITM/ATM/OTM models (§7 coverage) | P2.7-B | Done* |
-
-\* Code and local verification complete; the Colab retrain that ships the six
-artifacts to `model/` is still pending.
+| [phase5](phase5/phase5.md) | Separate CE/PE × ITM/ATM/OTM models (§7 coverage) | P2.7-B | Done |
+| [phase6](phase6/phase6.md) | Greeks & IV source — derived via Black-Scholes (settled) | Open item | Done |
 
 ## Order / dependencies
 
@@ -30,9 +28,10 @@ phase1 (data + Greeks)
 
 ## Open items
 
-- **Greeks source:** computed via Black-Scholes; NSE exposes neither Greeks nor IV
-  (IV recovered by inversion).
-- **Retrain:** six regime models are built and locally verified; the Colab run that
-  ships the six artifacts to `model/` is still pending.
+- **Greeks source — settled.** NSE exposes neither Greeks nor IV, so both are
+  derived via Black-Scholes (NIFTY options are European → BS is the correct model);
+  validated by [`test_greeks.py`](../../../test_greeks.py) — see [phase6](phase6/phase6.md).
+- **Retrain — done.** The six regime artifacts are shipped to `model/`
+  (`model/test_metrics.json`): CNN-LSTM beats Linear Regression on 6/6 regimes.
 - **Model quality:** ITM/OTM regimes are data-rich; ATM regimes are thinner (ATM time
   value is the most non-linear) — watch per-regime R² in `test_metrics.json`.

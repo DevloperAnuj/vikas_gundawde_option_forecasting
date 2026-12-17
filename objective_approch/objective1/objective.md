@@ -39,3 +39,4 @@ premium. This is different from simply subtracting intrinsic after the fact.
 - `src/predictor.py` — inference + `model_target()`
 - `app.py` — Greeks panel + time-value breakdown
 - `model/model_meta.json` — declares the model target
+- `test_greeks.py` — validates the Black-Scholes-derived Greeks/IV ([phase6](phase6/phase6.md))
