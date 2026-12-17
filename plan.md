@@ -1,11 +1,22 @@
 # Plan.md (Updated) – Deep Learning for Option Premium Forecasting
 
-> **Historical note (2026-12-18):** this is the *original* single-model plan and
-> checklist, kept for provenance. The implementation has since grown to **six
-> per-regime models** (`option_model_<REGIME>.keras`, CE/PE × ITM/ATM/OTM) routed
-> via `model_meta.json`, plus the objective (b) volatility models. References to a
-> single `option_model.keras` below are **pre-expansion**; the current state lives
-> in `objective_approch/`.
+> **Status (2026-12-18):** this is the *original* implementation plan, kept for
+> provenance. **Phases 1–6 and 8 are complete; only Phase 7 (real-time feed) is
+> open.** The steps below are left exactly as written and **unchecked** — they are
+> the plan, not the status tracker. References to a single `option_model.keras` /
+> `scaler.pkl`, and to CE-only or near-ATM data, are **pre-expansion**. Current
+> status: `objective_implementation_summary.md` and `objective_approch/`.
+
+| Phase | Focus | Status |
+|:-----:|-------|--------|
+| 1 | Environment setup & data pipeline | ✅ Done — real NSE bhavcopy |
+| 2 | CNN-LSTM training & export | ✅ Done — six regime models |
+| 3 | Local environment & data cache | ✅ Done |
+| 4 | Local inference engine | ✅ Done |
+| 5 | UI implementation & integration | ✅ Done |
+| 6 | Volatility forecasting (IV change) | ✅ Done — GARCH + LSTM + per-strike MLP |
+| 7 | Real-time data integration | ❌ Not done — manual inputs only |
+| 8 | Performance dashboard & reporting | ✅ Done |
 
 **Alignment with Ph.D. Synopsis Objectives:**
 | Objective | Description | Addressed In |
@@ -279,7 +290,7 @@ This is the missing objective. Currently IV is only an input feature. We need a 
     - ✅ B-S comparison + LR baseline comparison (Objective d)
     - ✅ CE/PE support
     - ✅ Full moneyness range (ITM/ATM/OTM)
-    - ✅ Real-time data feed
     - ✅ Actual performance metrics (no placeholders)
+    - ❌ Real-time data feed (Phase 7 — not done)
 - [ ] Updated README.md explaining how to run all components.
 - [ ] Screen recording or screenshots of the working dashboard with all features.
