@@ -1,5 +1,12 @@
 # Plan.md (Updated) – Deep Learning for Option Premium Forecasting
 
+> **Historical note (2026-12-18):** this is the *original* single-model plan and
+> checklist, kept for provenance. The implementation has since grown to **six
+> per-regime models** (`option_model_<REGIME>.keras`, CE/PE × ITM/ATM/OTM) routed
+> via `model_meta.json`, plus the objective (b) volatility models. References to a
+> single `option_model.keras` below are **pre-expansion**; the current state lives
+> in `objective_approch/`.
+
 **Alignment with Ph.D. Synopsis Objectives:**
 | Objective | Description | Addressed In |
 |-----------|-------------|-------------|

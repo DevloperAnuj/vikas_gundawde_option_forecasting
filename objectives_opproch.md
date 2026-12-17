@@ -1,5 +1,12 @@
 # Objectives & Approach — Deep Learning for Option Premium Forecasting
 
+> **Historical note (2026-12-18):** this document is an *assessment snapshot* of
+> the codebase from **before** the six-regime expansion. Where it names a single
+> `option_model.keras`, the shipped project uses **six per-regime models**
+> (`option_model_<REGIME>.keras`, CE/PE × ITM/ATM/OTM) selected via
+> `model_meta.json`, plus the objective (b) volatility models. For the current
+> state see `objective_approch/`.
+
 **Ph.D. Synopsis:** Shivaji University, Kolhapur  
 **Research Scholar:** Mr. Vikas B. Gundavade  
 **Research Guide:** Dr. S.R. Patil  
