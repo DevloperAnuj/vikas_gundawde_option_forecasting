@@ -7,11 +7,13 @@ vector across SEQ_LEN time-steps, which is a well-accepted approximation when
 no historical window is available.
 """
 
+import json
 from pathlib import Path
 import numpy as np
 
 _ROOT = Path(__file__).resolve().parent.parent
 MODEL_PATH = _ROOT / "model" / "option_model.keras"
+META_PATH = _ROOT / "model" / "model_meta.json"
 
 # Must match the sequence length used during training (set in Colab notebook).
 SEQ_LEN = 10
@@ -34,9 +36,18 @@ def _load_model():
     return _model
 
 
+def model_target() -> str:
+    """What the loaded model predicts: 'time_value' (objective (a)) or 'premium'."""
+    if META_PATH.exists():
+        return json.loads(META_PATH.read_text()).get("target", "premium")
+    # ponytail: legacy artifact. Delete once model is retrained on time_value.
+    return "premium"
+
+
 def predict_premium(normalized_features: np.ndarray) -> float:
     """
-    Predict option premium from a normalised feature array.
+    Run the model. Returns its raw target, i.e. time value when
+    model_meta.json says target='time_value', otherwise premium.
 
     Parameters
     ----------
@@ -45,7 +56,7 @@ def predict_premium(normalized_features: np.ndarray) -> float:
 
     Returns
     -------
-    float – predicted premium in the same units as the training target.
+    float – raw model output (time value, or premium for a legacy model).
     """
     model = _load_model()
 

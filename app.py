@@ -167,12 +167,23 @@ feature_dict = {
 }
 
 predicted_premium: float | None = None
+predicted_time_value: float | None = None
 error_msg: str | None = None
+
+# Objective (a): the model approximates TIME VALUE from Greeks.
+# Legacy models predict premium directly, so adapt on the fly.
+intrinsic_now = max(S - K, 0.0) if otype_code == "c" else max(K - S, 0.0)
 
 try:
     normalized = normalize_input(feature_dict)
-    from src.predictor import predict_premium  # noqa: E402
-    predicted_premium = predict_premium(normalized)
+    from src.predictor import model_target, predict_premium  # noqa: E402
+    raw = predict_premium(normalized)
+    if model_target() == "time_value":
+        predicted_time_value = max(raw, 0.0)
+        predicted_premium = predicted_time_value + intrinsic_now
+    else:
+        predicted_premium = raw
+        predicted_time_value = max(raw - intrinsic_now, 0.0)
 except FileNotFoundError as exc:
     error_msg = str(exc)
 except Exception as exc:
@@ -346,7 +357,8 @@ with r1c1:
 
     moneyness_pts  = S - K if otype_code == "c" else K - S
     intrinsic      = max(moneyness_pts, 0.0)
-    time_val       = max((predicted_premium or bs_price or 0) - intrinsic, 0.0)
+    time_val       = (predicted_time_value if predicted_time_value is not None
+                      else max((predicted_premium or bs_price or 0) - intrinsic, 0.0))
 
     if moneyness_pts > 50:
         mono_label, mono_color = "In-The-Money (ITM)", "#26a69a"

@@ -1,0 +1,1 @@
+{"target": "time_value", "features": ["delta", "gamma", "theta", "vega", "time_to_expiry_years", "impliedVolatility", "openInterest", "underlying_close"], "seq_len": 10}
