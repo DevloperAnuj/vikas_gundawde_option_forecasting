@@ -282,7 +282,7 @@ This is the missing objective. Currently IV is only an input feature. We need a 
 - [ ] Exported IV forecast model: `iv_forecast_model.keras`, `iv_scaler.pkl`.
 - [ ] Local project folder with all source code (`src/`, `data/`, `model/`) and `requirements.txt`.
 - [ ] `src/iv_forecast.py` – IV change prediction module for Objective (b).
-- [ ] `data/live_feed.py` – Real-time data feed for Objective (b) validation and Phase 7.
+- [ ] `data/live_feed.py` – Real-time data feed for the synopsis validation requirement (Phase 7); **not** part of objectives (a)–(d).
 - [ ] Streamlit dashboard (`app.py`) with:
     - ✅ Greeks as input with time value breakdown (Objective a)
     - ✅ IV auto-forecast mode (Objective b)
