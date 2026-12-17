@@ -4,6 +4,7 @@ numpy>=1.23.0
 tensorflow>=2.12.0
 keras>=3.15.1            # must match the Keras that saved model/option_model.keras
 scikit-learn==1.6.1     # must match the version that pickled model/scalers.pkl
+protobuf>=6.31.1        # must satisfy the gencode in tensorflow 2.21 (else Gencode/Runtime error)
 plotly>=5.14.0
 yfinance>=0.2.28
 scipy>=1.10.0

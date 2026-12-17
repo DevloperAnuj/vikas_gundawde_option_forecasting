@@ -210,7 +210,7 @@ model/
 ### Step 3 — Set up local environment
 
 ```bash
-# Create and activate virtual environment
+# Requires Python 3.13
 python -m venv .venv
 .venv\Scripts\activate          # Windows
 # source .venv/bin/activate     # Linux / Mac
@@ -222,7 +222,8 @@ pip install -r requirements.txt
 ### Step 4 — Download Nifty50 price data
 
 ```bash
-python data/fetch_nifty.py
+.venv\Scripts\python data/fetch_nifty.py        # Windows
+# .venv/bin/python data/fetch_nifty.py          # Linux / Mac
 ```
 
 This downloads the last 6 months of Nifty50 OHLCV data and saves it to `data/nifty_hist.csv`.
@@ -230,10 +231,16 @@ This downloads the last 6 months of Nifty50 OHLCV data and saves it to `data/nif
 ### Step 5 — Launch the dashboard
 
 ```bash
-streamlit run app.py
+.venv\Scripts\python -m streamlit run app.py      # Windows
+# .venv/bin/python -m streamlit run app.py        # Linux / Mac
 ```
 
 Open your browser at `http://localhost:8501`
+
+> **Always launch with the project venv.** A bare `streamlit` / `python` can resolve
+> to a global interpreter whose Protobuf runtime does not match TensorFlow, and the
+> models then fail to load with
+> `Detected incompatible Protobuf Gencode/Runtime versions … runtime 5.29.6 … cannot be older than the linked gencode version`.
 
 ---
 
