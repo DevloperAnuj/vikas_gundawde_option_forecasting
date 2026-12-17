@@ -175,9 +175,20 @@ error_msg: str | None = None
 intrinsic_now = max(S - K, 0.0) if otype_code == "c" else max(K - S, 0.0)
 
 try:
-    normalized = normalize_input(feature_dict)
-    from src.predictor import model_target, predict_premium  # noqa: E402
-    raw = predict_premium(normalized)
+    from src.predictor import atm_band, model_target, predict_premium  # noqa: E402
+
+    # Moneyness regime (ATM band must match training; read from model_meta.json).
+    _band = atm_band()
+    if abs(S - K) <= _band * S:
+        _mreg = "ATM"
+    elif intrinsic_now > 0:
+        _mreg = "ITM"
+    else:
+        _mreg = "OTM"
+    regime_key = ("CE" if otype_code == "c" else "PE") + "_" + _mreg
+
+    normalized = normalize_input(feature_dict, regime_key)
+    raw = predict_premium(normalized, regime_key)
     if model_target() == "time_value":
         predicted_time_value = max(raw, 0.0)
         predicted_premium = predicted_time_value + intrinsic_now
@@ -202,7 +213,7 @@ with left_col:
                 <div class="premium-label">CNN-LSTM Predicted Premium</div>
                 <div class="big-premium">₹{predicted_premium:,.2f}</div>
                 <div style="color:#aaa; font-size:0.8rem; margin-top:0.4rem;">
-                    {option_type} · Strike {K:,.0f} · {tte_days}d expiry
+                    {option_type} · Strike {K:,.0f} · {tte_days}d expiry · <b>{regime_key}</b> model
                 </div>
             </div>
             """,

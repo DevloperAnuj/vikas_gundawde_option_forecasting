@@ -25,15 +25,11 @@ _cache: dict = {}
 
 
 def _load_artifacts():
-    if "scaler" not in _cache:
-        scaler_path = MODEL_DIR / "scaler.pkl"
+    if "scalers" not in _cache:
         feature_path = MODEL_DIR / "feature_columns.pkl"
+        scalers_path = MODEL_DIR / "scalers.pkl"
+        scaler_path = MODEL_DIR / "scaler.pkl"  # legacy single-regime artifact
 
-        if not scaler_path.exists():
-            raise FileNotFoundError(
-                f"scaler.pkl not found in {MODEL_DIR}. "
-                "Please download it from Colab and place it in model/."
-            )
         if not feature_path.exists():
             raise FileNotFoundError(
                 f"feature_columns.pkl not found in {MODEL_DIR}. "
@@ -44,12 +40,20 @@ def _load_artifacts():
         from sklearn.exceptions import InconsistentVersionWarning
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", InconsistentVersionWarning)
-            with open(scaler_path, "rb") as f:
-                _cache["scaler"] = pickle.load(f)
-        with open(feature_path, "rb") as f:
-            _cache["feature_columns"] = pickle.load(f)
+            with open(feature_path, "rb") as f:
+                _cache["feature_columns"] = pickle.load(f)
+            if scalers_path.exists():
+                with open(scalers_path, "rb") as f:
+                    _cache["scalers"] = pickle.load(f)  # dict: regime -> scaler
+            elif scaler_path.exists():
+                with open(scaler_path, "rb") as f:
+                    _cache["scalers"] = {"__default__": pickle.load(f)}
+            else:
+                raise FileNotFoundError(
+                    f"Neither scalers.pkl nor scaler.pkl found in {MODEL_DIR}."
+                )
 
-    return _cache["scaler"], _cache["feature_columns"]
+    return _cache["scalers"], _cache["feature_columns"]
 
 
 # ---------------------------------------------------------------------------
@@ -110,15 +114,26 @@ def black_scholes_greeks(S: float, K: float, T: float, r: float, sigma: float,
 # Input normalisation
 # ---------------------------------------------------------------------------
 
-def normalize_input(user_dict: dict) -> np.ndarray:
+def normalize_input(user_dict: dict, regime: str | None = None) -> np.ndarray:
     """
     Convert a dict of user-supplied market features into a scaled numpy array.
 
-    The dict keys must cover every column in feature_columns.pkl.
-    Extra keys are silently ignored; missing keys raise KeyError.
+    Parameters
+    ----------
+    user_dict : dict
+        Keys must cover every column in feature_columns.pkl.
+    regime : str, optional
+        Regime key (e.g. 'CE_ATM') selecting the per-regime scaler. Falls back
+        to the default/only scaler when absent (legacy single-model artifacts).
 
     Returns shape (1, n_features).
     """
-    scaler, feature_columns = _load_artifacts()
+    scalers, feature_columns = _load_artifacts()
+    if isinstance(scalers, dict):
+        scaler = scalers.get(regime) or scalers.get("__default__")
+        if scaler is None:
+            scaler = next(iter(scalers.values()))
+    else:
+        scaler = scalers
     df = pd.DataFrame([user_dict])[feature_columns]
     return scaler.transform(df.values)  # .values → numpy array, matches how scaler was fitted
