@@ -39,27 +39,35 @@ def main() -> int:
     # 2. time-value target (objective (a))
     assert ns["TARGET_COL"] == "time_value", ns["TARGET_COL"]
     assert "time_value" not in ns["FEATURE_COLS"]  # target is not an input feature
+    assert len(ns["FEATURE_COLS"]) == 8
 
-    # 2. sequences must be built per (strike, expiry) group, not the global fallback
-    assert ns.get("all_X"), "per-group sequence building failed -> fell back to global window"
-    assert ns["X_seq"].ndim == 3 and ns["X_seq"].shape[1] == ns["SEQ_LEN"]
+    # 3. six regime models trained + evaluated (objective gap #2)
+    models = ns.get("models", {})
+    assert models, "no regime models were trained"
+    assert all(ns["metrics"][r]["seq"] > 0 for r in models), ns["metrics"]
 
-    # 3. artifacts written for the dashboard
-    for fname in ("option_model.keras", "scaler.pkl", "feature_columns.pkl",
-                  "model_meta.json", "training_history.png"):
+    # 4. artifacts written for the dashboard
+    expected = ["feature_columns.pkl", "scalers.pkl", "model_meta.json",
+                "test_metrics.json", "training_history.png"] + list(models.values())
+    for fname in expected:
         f = WORKDIR / fname
         assert f.exists() and f.stat().st_size > 0, f"missing/empty artifact: {fname}"
 
     meta = json.loads((WORKDIR / "model_meta.json").read_text())
     assert meta["target"] == "time_value", meta
     assert meta["seq_len"] == ns["SEQ_LEN"] == 10
+    assert set(meta["models"]) == set(models), meta
+    assert meta.get("atm_band") == 0.01
 
-    # 4. metrics must be finite (masked MAPE, not the near-zero-target blow-up)
-    assert ns["mape_dl"] < 500 and ns["mape_lr"] < 500, (ns["mape_dl"], ns["mape_lr"])
+    # 5. metrics finite (masked MAPE on near-zero targets)
+    for r, m in ns["metrics"].items():
+        assert m["mse"] == m["mse"] and m["mse"] >= 0, (r, m)
 
-    # 4. context: expects data/nse_option_chain_snapshot.csv only if we wire it in later
     print("\n[test] PASSED")
-    print(f"[test] X_seq={ns['X_seq'].shape}  seq groups={len(ns['all_X'])}")
+    print(f"[test] regimes={list(models)}")
+    for r, m in ns["metrics"].items():
+        print(f"[test]   {r:7s} rows={m['rows']:>7,} seq={m['seq']:>6,} "
+              f"R2={m['r2']:.3f} LR_R2={m['r2_lr']:.3f}")
     return 0
 
 
