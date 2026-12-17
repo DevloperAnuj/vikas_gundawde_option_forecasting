@@ -38,11 +38,46 @@ build. This phase fixes the data definition before any model is trained.
 | Series | IV level (mean ± std) | IV-change std | corr(level, change) |
 |---|---|---|---|
 | Nearest-expiry ATM (CE / PE) | 13.81 / 13.62 ± ~5.4 | 4.42 / 4.46 pp | +0.42 / +0.40 |
-| Constant-maturity 15–45d ATM (CE / PE) | 13.54 / 13.25 ± ~4.1 | **3.18 / 2.09 pp** | +0.36 / +0.27 |
+| Constant-maturity 15–45d ATM (CE / PE) | 13.54 / 13.25 ± ~4.1 | 3.18 / 2.09 pp | +0.36 / +0.27 |
+| **30d-interpolated ATM (CE/PE mean)** | **14.0 ± 3.3** | **2.47 pp** | +0.37 |
 
 The nearest-expiry series is inflated by **weekly expiry-rollover jumps**; the
-constant-maturity series is materially cleaner (PE change std halves). → **use
-constant-maturity** (or full term-structure interpolation) as the primary series.
+constant-maturity series is materially cleaner (PE change std halves), and full
+term-structure interpolation to a fixed 30-day tenor is cleaner still. → **the
+primary series is the 30d-interpolated ATM IV** (implemented in phase 1).
+
+## Why constant-maturity ATM is primary (and per-strike is secondary)
+
+Implied volatility is not a single number — it is a **surface** over
+`(strike × expiry × time)`. "The change in IV" is therefore well-defined only once
+we fix *which point of the surface* we track. Two choices are defensible:
+
+**Primary — daily constant-maturity (~30d) ATM IV change**
+
+- **Comparable across time.** A fixed 30-day, at-the-money point is the market's
+  headline volatility (essentially what India VIX / CBOE VIX measure), so `IV_t` on
+  one day means the same thing as on another.
+- **Free of contract-lifecycle noise.** A *specific* contract's IV whipsaws as it
+  approaches expiry (gamma → ∞) and is stale for illiquid strikes. On this data the
+  nearest-expiry series has a **4.4pp** daily change std; interpolating to a 30-day
+  tenor cuts it to **2.5pp**.
+- **Matches the baseline.** GARCH forecasts exactly one variance per day, so the
+  GARCH-vs-LSTM comparison is apples-to-apples only at the market/ATM level.
+- **Learnable target.** One clean, near-stationary series per day — the right shape
+  for a sequence model.
+
+**Secondary — per-strike `diff(IV)` within `(strike, expiry, type)`**
+
+- **Literal synopsis wording** — *"change in implied volatility in the premium
+  values of the strike price"*.
+- **Data-rich** — 590,131 consecutive transitions vs 494 daily points — so it can
+  train a higher-capacity model and is a strong robustness check.
+- **Preserves the smile/skew** that the ATM series intentionally discards.
+
+**Why keep both.** The constant-maturity series gives a clean, defensible headline
+number and a fair GARCH comparison; the per-strike dataset proves the same pipeline
+works at the strike level the synopsis names. The headline model and metrics use the
+primary series; the per-strike model is reported alongside as the strike-level result.
 
 ## Scope decisions
 
@@ -56,11 +91,12 @@ constant-maturity** (or full term-structure interpolation) as the primary series
 | **D6** | **Evaluation:** MAE/RMSE of IV change + **direction hit-rate**, then downstream **premium MAPE with vs without** the IV forecast (the objective's real payoff). |
 | **D7** | **Artifacts:** `volatility_forecast_colab.ipynb`, `model/iv_forecast_model.keras`, `model/iv_scaler.pkl`, `src/iv_forecast.py`, `test_colab_volatility.py`. |
 
-## Open questions (confirm before phase 1)
+## Confirmations
 
-1. Is a **daily constant-maturity ATM IV series** acceptable as the primary
-   target (vs strict per-strike only)?
-2. Keep the **2-year** history, or extend to 3y+ via `yfinance` (network)?
+1. ✅ **Primary target = daily constant-maturity ATM IV series**, with per-strike
+   change as the secondary target (confirmed).
+2. ✅ **History:** GARCH fit on 5y Nifty returns (`data/nifty_hist_5y.csv`); both
+   models evaluated on the shared 2-year IV window (494 days).
 
 ## Evidence
 

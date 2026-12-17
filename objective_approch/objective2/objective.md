@@ -22,6 +22,13 @@ target = IV_(t+1) − IV_t   (change in implied volatility)
 The predicted IV change is then added to the current IV and fed into the
 premium / time-value CNN-LSTM.
 
+**Which IV point?** IV is a *surface* (strike × expiry × time), so the target is
+only defined once a point is fixed. The **primary** target is the daily
+**constant-maturity (~30d) ATM** IV change — comparable across days, free of
+contract-rollover noise, and aligned with the single-variance GARCH baseline. The
+**secondary** target is the per-strike `diff(IV)` (the literal synopsis wording,
+and far more data-rich). Full rationale in [phase0](phase0/phase0.md#why-constant-maturity-atm-is-primary-and-per-strike-is-secondary).
+
 ## Success criteria
 
 - A dedicated volatility model (GARCH baseline + LSTM) predicts IV change.
