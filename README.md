@@ -51,6 +51,24 @@ option_premium_project/
 
 ---
 
+## Objective Approach (Synopsis Objectives → Phases)
+
+The project is tracked against the four Ph.D. synopsis objectives (a)–(d). Each
+objective is broken into phases, and every phase has a `phaseN.md` write-up
+(what we did, files/evidence, verification). Index:
+[`objective_approch/README.md`](objective_approch/README.md).
+
+| Objective | Phases |
+|-----------|--------|
+| **(a)** Greeks as input to find approximate **time value** | [phase1](objective_approch/objective1/phase1/phase1.md) · [phase2](objective_approch/objective1/phase2/phase2.md) · [phase3](objective_approch/objective1/phase3/phase3.md) · [phase4](objective_approch/objective1/phase4/phase4.md) |
+| **(b)** Calculate **change in implied volatility** | [phase1](objective_approch/objective2/phase1/phase1.md) · [phase2](objective_approch/objective2/phase2/phase2.md) · [phase3](objective_approch/objective2/phase3/phase3.md) |
+| **(c)** **CNN-LSTM** to approximate option price | [phase1](objective_approch/objective3/phase1/phase1.md) · [phase2](objective_approch/objective3/phase2/phase2.md) · [phase3](objective_approch/objective3/phase3/phase3.md) |
+| **(d)** **Compare** with existing models | [phase1](objective_approch/objective4/phase1/phase1.md) · [phase2](objective_approch/objective4/phase2/phase2.md) · [phase3](objective_approch/objective4/phase3/phase3.md) |
+
+> Plan: [`plan.md`](plan.md) · Objective wording: `Vikas-Gundawde-v2-Synopsys.pdf` (§6)
+
+---
+
 ## Motivation
 
 ### Why Black-Scholes is Insufficient
