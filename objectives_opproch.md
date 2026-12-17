@@ -1,11 +1,10 @@
 # Objectives & Approach — Deep Learning for Option Premium Forecasting
 
-> **Historical note (2026-12-18):** this document is an *assessment snapshot* of
-> the codebase from **before** the six-regime expansion. Where it names a single
-> `option_model.keras`, the shipped project uses **six per-regime models**
+> **Status note (2026-12-18):** this assessment has been updated to the **shipped**
+> state — all four objectives are complete, with **six per-regime models**
 > (`option_model_<REGIME>.keras`, CE/PE × ITM/ATM/OTM) selected via
-> `model_meta.json`, plus the objective (b) volatility models. For the current
-> state see `objective_approch/`.
+> `model_meta.json`, plus the objective (b) volatility models. The canonical
+> phase-by-phase record lives in `objective_approch/`.
 
 **Ph.D. Synopsis:** Shivaji University, Kolhapur  
 **Research Scholar:** Mr. Vikas B. Gundavade  
@@ -21,7 +20,7 @@
 3. [Objective (c) — CNN-LSTM to Approximate Option Price](#objective-c--cnn-lstm-to-approximate-option-price)
 4. [Objective (d) — Comparison with Existing Models](#objective-d--comparison-with-existing-models)
 5. [Overall Completion Summary](#overall-completion-summary)
-6. [Items Not Yet Implemented](#items-not-yet-implemented)
+6. [Synopsis Items — status](#synopsis-items--status)
 
 ---
 
@@ -71,9 +70,9 @@ Time Value = Premium - Intrinsic Value (displayed in UI)
 
 > *"To apply deep learning approach to calculate change in implied volatility in the premium values of the strike price."*
 
-**Status: ⚠️ ~50% IMPLEMENTED**
+**Status: ✅ 100% IMPLEMENTED**
 
-### What Is Implemented
+### IV as an input (original baseline)
 
 | Component | Implementation | File & Line |
 |-----------|---------------|-------------|
@@ -82,26 +81,22 @@ Time Value = Premium - Intrinsic Value (displayed in UI)
 | **IV regime analysis** | The dashboard classifies IV as Low (<12%), Normal (12-20%), or High (>20%) with explanations | [`app.py:436-454`](app.py:436) |
 | **IV impact on premium** | Vega sensitivity analysis shows how IV changes affect premium | [`app.py:419-428`](app.py:419) |
 
-### What Is Missing
+### IV as the target (objective (b) completed)
 
-The synopsis objective states *"calculate change in implied volatility"* — meaning IV should be the **target/output** of a model, not just an input. Currently:
+The synopsis requires IV to be the **target/output** — the *change* in IV, not just
+an input. This is now built (objective 2 in `objective_approch/`):
 
-```
-Current implementation:    IV ──→ is an INPUT to predict premium
-Synopsis requirement:      Model ──→ predicts CHANGE in IV
-```
-
-**Missing components:**
-- ❌ No separate IV prediction/forecasting model (e.g., GARCH, LSTM for volatility)
-- ❌ No module that outputs "IV will change by X%" given market conditions
-- ❌ No time-series volatility modeling independent of option pricing
-
-### Proposed Approach to Complete (b)
-
-To fully implement this objective, one could:
-1. Add a **GARCH model** or **separate LSTM** that forecasts volatility from historical returns
-2. Create a pipeline: Historical Returns → Volatility Model → Predicted IV → Option Pricing Model
-3. This would make the system predict both IV *and* premium end-to-end
+- **Data** — constant-maturity ~30-day ATM IV via Black-Scholes inversion +
+  term-structure interpolation + a CE/PE agreement filter; plus a per-strike
+  vectorised inversion panel (207,919 liquid rows).
+- **GARCH(1,1) baseline** — μ=0.0943, α=0.1679, β=0.7552, persistence 0.923;
+  `corr(ATM IV, GARCH vol) = 0.706`.
+- **Daily IV-change LSTM** — honest **null result**: MAE 0.663 ≈ random walk 0.656;
+  daily IV change is effectively unpredictable.
+- **Per-strike IV-change MLP** — positive: **R² 0.210, RMSE 6.55 vs RW 7.37 (−11%)**,
+  direction 56%, and beats ridge (0.185).
+- **End-to-end** — feeding the IV forecast into the premium model improves premium
+  **MAPE 142% → 136%**; dashboard exposes Mode A (today's IV) vs Mode B (forecast IV).
 
 ---
 
@@ -121,9 +116,9 @@ To fully implement this objective, one could:
 | **Training execution** | Up to 200 epochs, batch size=32, 70/15/15 train/val/test split | [`option_trading_colab_training.ipynb:662-669`](option_trading_colab_training.ipynb:662) |
 | **Sequence generation** | Sliding window of 10 time-steps per strike/expiry group | [`option_trading_colab_training.ipynb:498-527`](option_trading_colab_training.ipynb:498) |
 | **Sequence length consistency** | `SEQ_LEN = 10` maintained across training and inference | [`src/predictor.py:17`](src/predictor.py:17) |
-| **Model loading for inference** | `_load_model()` loads `option_model.keras` as a lazy singleton | [`src/predictor.py:22-34`](src/predictor.py:22) |
+| **Model loading for inference** | `_load_model()` lazily loads the regime model from `model_meta.json` (`option_model_<REGIME>.keras`) | [`src/predictor.py`](src/predictor.py) |
 | **Prediction function** | `predict_premium()` replicates the feature vector across SEQ_LEN time-steps and runs inference | [`src/predictor.py:37-58`](src/predictor.py:37) |
-| **Model artifact** | Trained model saved and downloadable | [`model/option_model.keras`](model/option_model.keras) |
+| **Model artifact** | Six per-regime models + `scalers.pkl` + `model_meta.json` | [`model/`](model/) |
 | **Training history** | Loss (MSE) and MAE curves saved as PNG | [`training_history.png`](training_history.png) |
 
 ### Model Architecture Diagram
@@ -147,7 +142,7 @@ Input: (batch_size, sequence_length=10, features=8)
     ┌────────────────▼─────────────────────┐
     │  Dense(32, ReLU)                      │
     │  Dense(16, ReLU)                      │
-    │  Dense(1)                             │  ← predicted premium (₹)
+    │  Dense(1)                             │  ← predicted time value (₹)
     └──────────────────────────────────────┘
 ```
 
@@ -166,7 +161,7 @@ User Market Inputs ──→ normalize_input() ──→ (1, 8) feature vector
                                                     │
                                            model.predict()
                                                     │
-                                           Predicted Premium (₹)
+                                           Predicted Time Value (₹)
 ```
 
 ---
@@ -226,50 +221,54 @@ CNN-LSTM MSE improvement over Linear Regression: XX.X%
 | Objective | Description | Status | Completion |
 |:---------:|-------------|:------:|:----------:|
 | **(a)** | Greeks as input for time value | ✅ Fully Implemented | **100%** |
-| **(b)** | Calculate change in implied volatility | ⚠️ Partially (IV is input, not predicted as output) | **~50%** |
+| **(b)** | Calculate change in implied volatility | ✅ Fully Implemented (GARCH + LSTM + per-strike MLP, dashboard Mode B) | **100%** |
 | **(c)** | CNN-LSTM to approximate option price | ✅ Fully Implemented | **100%** |
 | **(d)** | Comparison with existing models | ✅ Fully Implemented | **100%** |
 
-**Overall Project Completion against Ph.D. Objectives: ~87.5%**
+**Overall Project Completion against Ph.D. Objectives: 100%**
 
 ---
 
-## Items Not Yet Implemented
+## Synopsis Items — status
 
-Beyond the 4 core objectives, the synopsis mentions additional requirements that are not yet addressed:
+Beyond the four core objectives, the synopsis lists extra requirements. **Four of
+five are now implemented; only the live-data feed remains open.**
 
-### 1. Separate Models for Call and Put
+### 1. Separate Models for Call and Put — ✅ Done
 
 > Synopsis: *"Each model is trained separately on call and put option separately."*
 
-- **Current state:** The Colab notebook ([`option_trading_colab_training.ipynb:419`](option_trading_colab_training.ipynb:419)) filters only for Call options (`optionType == 'CE'`). The model is trained exclusively on CE data.
-- **Dashboard:** [`app.py:67`](app.py:67) allows selecting both "Call (CE)" and "Put (PE)", but the underlying model was trained only on calls. Put predictions may not be accurate.
-- **What's needed:** Either train a separate model for puts or add a categorical feature for option type.
+- Six **per-regime** models are shipped: `CE`/`PE` × `ITM`/`ATM`/`OTM`
+  (`model/option_model_<REGIME>.keras`), each with its own scaler, routed by
+  `model_meta.json`.
 
-### 2. Separate ITM / OTM / ATM Handling
+### 2. Separate ITM / OTM / ATM Handling — ✅ Done
 
 > Synopsis: *"Each model is trained separately on call and put option separately for ITM, OTM and ATM."*
 
-- **Current state:** The notebook filters only for **near-ATM strikes** (`moneyness <= 500`), excluding deep ITM and OTM options.
-- **What's needed:** Either train separate models per moneyness regime or expand the training data to cover the full strike range.
+- The regime split is the `ITM`/`ATM`/`OTM` separation (`atm_band = 0.01`), so full
+  strike coverage is now trained, not just near-ATM.
 
-### 3. Real-Time Data Validation
-
-> Synopsis: *"In the later stage for validation purpose the real time data will be applied for validation."*
-
-- **Current state:** The dashboard uses **manually entered user inputs** rather than live market data.
-- **What's needed:** Integration with a live API feed (e.g., NSE WebSocket, yfinance live) to auto-populate current market conditions.
-
-### 4. Model Performance Metrics in Dashboard
+### 3. Model Performance Metrics in Dashboard — ✅ Done
 
 > Synopsis: *"Evaluation metrics like accuracy and precision in prediction."*
 
-- **Current state:** The dashboard sidebar ([`app.py:108-121`](app.py:108)) has placeholder text `"*from Colab*"` for MSE, MAE, MAPE, and R².
-- **What's needed:** Hard-code or load the actual test-set metrics from Colab training output into the Streamlit UI.
+- The *Model Performance* panel loads `model/test_metrics.json` and renders the
+  per-regime CNN-LSTM vs Linear-Regression table (MSE, MAE, R², MAPE) — no
+  placeholders.
 
-### 5. PE (Put) Training Data
+### 4. Real-Time Data Validation — ❌ Still open
 
-- The synthetic data generator only produces CE rows (`optionType = "CE"`) at line 271 of the notebook. Put options are not generated or trained on.
+> Synopsis: *"In the later stage for validation purpose the real time data will be applied for validation."*
+
+- The dashboard still uses **manually entered inputs** (plus historical bhavcopy),
+  not a live feed.
+- **What's needed:** a live NSE API/WebSocket feed to auto-populate current market conditions.
+
+### 5. PE (Put) Training Data — ✅ Done
+
+- Put options are part of the real NSE bhavcopy dataset
+  (`data/nifty_options_real.parquet`, 817,667 rows) and have their own three regime models.
 
 ---
 
@@ -278,10 +277,10 @@ Beyond the 4 core objectives, the synopsis mentions additional requirements that
 | Area | Status |
 |------|--------|
 | **Core objective (a)** — Greeks as input | ✅ Complete |
-| **Core objective (b)** — IV change calculation | ⚠️ Partial — needs a separate IV forecasting model |
+| **Core objective (b)** — IV change calculation | ✅ Complete — GARCH + LSTM + per-strike MLP |
 | **Core objective (c)** — CNN-LSTM architecture | ✅ Complete |
 | **Core objective (d)** — Model comparison | ✅ Complete |
-| **CE + PE separate models** | ❌ Not done |
-| **ITM/OTM/ATM separation** | ❌ Not done |
-| **Real-time data feed** | ❌ Not done |
-| **Metrics in dashboard** | ❌ Placeholder only |
+| **CE + PE separate models** | ✅ Done (six regimes) |
+| **ITM/OTM/ATM separation** | ✅ Done (six regimes) |
+| **Metrics in dashboard** | ✅ Real metrics loaded |
+| **Real-time data feed** | ❌ Still open |
