@@ -1,4 +1,4 @@
-# Objectives & Approach — Deep Learning for Option Premium Forecasting
+# Objective Implementation Summary — Deep Learning for Option Premium Forecasting
 
 > **Status note (2026-12-18):** this assessment has been updated to the **shipped**
 > state — all four objectives are complete, with **six per-regime models**

@@ -53,4 +53,4 @@ Every objective keeps its checks in `<objective>/tests/` — run from the projec
 
 - Plan: `plan.md`
 - Objective wording: `Vikas-Gundawde-v2-Synopsys.pdf` (§6)
-- Existing assessment: `objectives_opproch.md`
+- Objective implementation summary: `objective_implementation_summary.md`
