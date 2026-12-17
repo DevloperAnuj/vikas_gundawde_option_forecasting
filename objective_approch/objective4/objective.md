@@ -8,7 +8,7 @@
 |---|---|
 | **Objective** | (d) — 4 of 4 |
 | **Domain** | Benchmarking · model evaluation |
-| **Status** | Mostly implemented — volatility comparison partial |
+| **Status** | Done — CNN-LSTM vs LR (6 regimes), B-S reference, and the volatility comparison |
 
 ## What it means
 
@@ -18,7 +18,8 @@ Benchmark the CNN-LSTM against established pricing approaches:
 2. **Black-Scholes** — the parametric industry standard.
 
 The phrasing *"by computing volatilities"* additionally calls for a volatility
-model comparison (GARCH / IV), which is not yet in place.
+model comparison (GARCH / IV) — now provided by objective 2 (GARCH baseline +
+deep IV-change model) and surfaced in the dashboard.
 
 ## Success criteria
 
@@ -31,3 +32,4 @@ model comparison (GARCH / IV), which is not yet in place.
 - Baseline & comparison: `option_trading_colab_training.ipynb` cells 26, 28
 - B-S comparison & payoff: `app.py`
 - Curves: `training_history.png`
+- Volatility comparison: `model/garch_metrics.json`, `model/iv_perstrike_metrics.json`
