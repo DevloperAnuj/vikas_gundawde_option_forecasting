@@ -40,11 +40,16 @@ build. This phase fixes the data definition before any model is trained.
 | Nearest-expiry ATM (CE / PE) | 13.81 / 13.62 ± ~5.4 | 4.42 / 4.46 pp | +0.42 / +0.40 |
 | Constant-maturity 15–45d ATM (CE / PE) | 13.54 / 13.25 ± ~4.1 | 3.18 / 2.09 pp | +0.36 / +0.27 |
 | **30d-interpolated ATM (CE/PE mean)** | **14.0 ± 3.3** | **2.47 pp** | +0.37 |
+| **+ CE/PE agreement filter (adopted)** | **13.5 ± 2.9** | **1.11 pp** | +0.19 |
 
-The nearest-expiry series is inflated by **weekly expiry-rollover jumps**; the
-constant-maturity series is materially cleaner (PE change std halves), and full
-term-structure interpolation to a fixed 30-day tenor is cleaner still. → **the
-primary series is the 30d-interpolated ATM IV** (implemented in phase 1).
+The nearest-expiry series is inflated by **weekly expiry-rollover jumps**;
+term-structure interpolation to a fixed 30-day tenor is cleaner still (2.47pp).
+It is *also* distorted by a second artifact — on ~24% of days the CE and PE legs of
+the **same** contract diverge sharply (e.g. `iv_ce` 46% vs `iv_pe` 7%, a stale
+price on one leg), and their *mean* then jumps ±10pp. Requiring the two legs to agree
+(`|iv_ce − iv_pe| ≤ 3pp`, 119/494 days bridged by interpolation) gives the realistic
+**1.11pp** change std. → **this is the primary series** (`data/iv_series_atm.csv`,
+implemented in phase 1).
 
 ## Why constant-maturity ATM is primary (and per-strike is secondary)
 
