@@ -4,6 +4,8 @@ fetch_market_data.py – Fetch real NSE/Yahoo market data for training & validat
 Sources
 -------
 * Nifty50 OHLCV history  : yfinance ("^NSEI")        -> data/nifty_hist_2y.csv
+*                                                      data/nifty_hist_5y.csv
+*                                                      (5y for the GARCH baseline)
 * Nifty option chain     : nsepython (NSE live API)  -> data/nse_option_chain_snapshot.csv
 
 The live NSE chain does NOT expose implied volatility, so it is recovered by
@@ -90,6 +92,13 @@ if __name__ == "__main__":
         ohlcv = fetch_ohlcv()
         ohlcv.to_csv(DATA_DIR / "nifty_hist_2y.csv", index=False)
         print(f"[yfinance] {len(ohlcv)} OHLCV rows -> data/nifty_hist_2y.csv")
+    except Exception as exc:
+        print(f"[yfinance] FAILED: {exc}")
+
+    try:
+        ohlcv5 = fetch_ohlcv(days=1825)
+        ohlcv5.to_csv(DATA_DIR / "nifty_hist_5y.csv", index=False)
+        print(f"[yfinance] {len(ohlcv5)} OHLCV rows -> data/nifty_hist_5y.csv")
     except Exception as exc:
         print(f"[yfinance] FAILED: {exc}")
 
