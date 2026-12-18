@@ -24,6 +24,75 @@ internally.
 
 Derivation chain: `lastPrice` → invert BS → **IV** → analytic BS → **Δ, Γ, Θ, ν**.
 
+## Workflow (how the derivation runs)
+
+1. **Collect the knowns.** From each bhavcopy row: `S = underlying_close`,
+   `K = strike`, `expiry` date, `lastPrice`. Time to expiry
+   `T = (expiry − trade date).days / 365`; rate `r = 0.065`.
+2. **Recover IV (backwards).** σ is the only unknown in the pricing formula, so we
+   solve for the σ that makes `BS(sigma) = lastPrice` — a numerical root search via
+   `py_vollib.black_scholes.implied_volatility.implied_volatility(price,S,K,T,r,flag)`
+   (`flag = 'c'` for CE, `'p'` for PE). Keep only finite `0 < IV < 5`; else the row is dropped.
+3. **Compute Greeks (forwards).** With σ known, evaluate the standard analytic
+   Black-Scholes expressions (below) — `d1, d2` first, then Δ, Γ, Θ, ν.
+4. **Build the target.** `intrinsic = max(S−K,0)` (CE) / `max(K−S,0)` (PE);
+   `time_value = max(lastPrice − intrinsic, 0)`.
+
+**Feature vector:** the 4 Greeks + `T`, IV, OI, S → target `time_value`.
+(The same `black_scholes_greeks` runs at inference time in the app, so training
+and serving share one definition — assumption 5.)
+
+## Math & symbols
+
+**Symbols**
+
+| Symbol | Stands for |
+|---|---|
+| `S` | spot / underlying price (NIFTY close) |
+| `K` | strike price |
+| `T` | time to expiry, in years |
+| `r` | risk-free rate (annual), here `0.065` |
+| `σ` (sigma) | volatility — annualised, in decimal (IV/100) |
+| `e` | Euler's number, base of natural log |
+| `ln` | natural logarithm |
+| `√` | square root |
+| `Φ(x)` | standard normal **C**umulative **D**istribution **F**unction (area under the bell curve up to x, 0→1) |
+| `φ(x)` | standard normal **P**robability **D**ensity **F**unction (height of the bell curve at x) |
+| `C`, `P` | call price, put price |
+
+**Intermediate terms**
+
+```
+d1 = [ ln(S/K) + (r + σ²/2)·T ] / (σ·√T)
+d2 = d1 − σ·√T
+```
+
+**IV inversion (step 2)** — solve for σ such that:
+
+```
+C = S·Φ(d1) − K·e^(−rT)·Φ(d2)          (call)
+P = K·e^(−rT)·Φ(−d2) − S·Φ(−d1)        (put)
+```
+
+**Greeks (step 3)**
+
+| Greek | Call | Put | Reading |
+|---|---|---|---|
+| Delta `Δ` | `Φ(d1)` | `Φ(d1) − 1` | ₹ change per ₹1 move in S |
+| Gamma `Γ` | `φ(d1) / (S·σ·√T)` | same | Δ's rate of change |
+| Theta `Θ` | `[ −(S·φ(d1)·σ)/(2√T) − r·K·e^(−rT)·Φ(d2) ] / 365` | `[ −(S·φ(d1)·σ)/(2√T) + r·K·e^(−rT)·Φ(−d2) ] / 365` | ₹ change per calendar day (the `÷365`) |
+| Vega `ν` | `S·φ(d1)·√T / 100` | same | ₹ change per **1%** move in σ (the `÷100`) |
+
+**Target**
+
+```
+intrinsic  = max(S − K, 0)   for CE   |   max(K − S, 0)   for PE
+time_value = max(lastPrice − intrinsic, 0)
+```
+
+Implementation: `src/utils.py::black_scholes_greeks`; notebook cell 10 (`bs_greeks`).
+Validation of the math: [`../tests/test_greeks.py`](../tests/test_greeks.py).
+
 ## Assumptions (documented, bounded)
 
 1. **European exercise** — true for NIFTY options.
